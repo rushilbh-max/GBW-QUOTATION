@@ -29,16 +29,16 @@ input::placeholder,textarea::placeholder{color:#6f6556}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.sm{padding:4px 9px;font-size:12px}
 /* top bar */
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:10px 18px;background:linear-gradient(180deg,#17140f,#100e0b);border-bottom:1px solid #3a3024;box-shadow:0 1px 0 rgba(212,175,106,.12)}
-.brand{display:flex;flex-direction:column;line-height:1.05}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 18px;background:linear-gradient(180deg,#17140f,#100e0b);border-bottom:1px solid #3a3024;box-shadow:0 1px 0 rgba(212,175,106,.12)}
+.brand{display:flex;flex-direction:column;line-height:1.05;flex:none;white-space:nowrap}
 .brand b{font-family:Cinzel,serif;font-size:19px;letter-spacing:.06em;font-weight:700;background:linear-gradient(180deg,#f3dca6,#c49a52);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand span{font-size:11px;letter-spacing:.22em;color:var(--muted);font-weight:600;text-transform:uppercase}
 .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-left:12px}
-.tabs button{border:0;background:transparent;padding:7px 16px;border-radius:8px;font-weight:600;color:var(--muted)}
+.tabs button{white-space:nowrap;border:0;background:transparent;padding:7px 14px;border-radius:8px;font-weight:600;color:var(--muted)}
 .tabs button:hover{color:var(--ink)}
 .tabs button.on{background:linear-gradient(180deg,#e2c07c,#c49a52);color:#14110c}
 .spacer{flex:1}
-.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;max-width:440px}
+.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;max-width:440px;min-width:0;line-height:1.3}
 .status .dot{width:8px;height:8px;border-radius:50%;background:#666;flex:none}
 .status .dot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}.status .dot.busy{background:#e0a100;animation:pulse 1s infinite}.status .dot.err{background:var(--red)}
 @keyframes pulse{50%{opacity:.3}}
@@ -121,6 +121,24 @@ input:focus,select:focus,textarea:focus,.search:focus{outline:none;border-color:
 .welcome{max-width:640px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;line-height:1.55}
 .welcome h2{font-family:Cinzel,serif;margin:0 0 8px;color:var(--gold)}
 /* autocomplete */
+.thumb.zoom{cursor:zoom-in}
+.zoom-bg{position:fixed;inset:0;z-index:85;background:rgba(5,4,3,.88);display:flex;align-items:center;justify-content:center;gap:18px;padding:30px;backdrop-filter:blur(3px)}
+.zoom-box{background:var(--card);border:1px solid #5a4a30;border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.8);width:min(620px,80vw);display:flex;flex-direction:column}
+.zoom-img{background:#fff;display:flex;align-items:center;justify-content:center;height:min(560px,62vh);padding:18px}
+.zoom-img img{max-width:100%;max-height:100%;object-fit:contain}
+.zoom-info{padding:14px 18px 16px;border-top:2px solid var(--gold2)}
+.zi-top{display:flex;align-items:center;gap:10px}
+.zi-no{color:var(--gold2);font-weight:700}
+.zi-stk{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.zi-code{font-size:20px;font-weight:700;letter-spacing:.02em;color:var(--gold);flex:1}
+.zi-desc{color:#d9cfbd;margin:6px 0 10px;font-size:14px;line-height:1.4}
+.zi-bot{display:flex;justify-content:space-between;align-items:center}
+.zi-mrp{font-size:18px;font-weight:700;color:#f6ead0}
+.zi-pos{font-size:12px;color:var(--muted)}
+.zoom-nav{width:48px;height:48px;border-radius:50%;border:1px solid #5a4a30;background:#1a1713;color:var(--gold);font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
+.zoom-nav:hover{background:var(--gold);color:#14110c}
+.zoom-x{position:absolute;top:18px;right:22px;width:40px;height:40px;border-radius:50%;border:1px solid #5a4a30;background:#1a1713;color:var(--ink);font-size:18px}
+.zoom-x:hover{border-color:var(--gold);color:var(--gold)}
 .ac{position:fixed;z-index:60;background:#191612;border:1px solid #5a4a30;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.6);max-height:380px;overflow:auto;display:none;width:560px}
 .ac-row{display:flex;gap:10px;align-items:center;padding:6px 10px;cursor:pointer;border-bottom:1px solid #26211a}
 .ac-row.on,.ac-row:hover{background:linear-gradient(90deg,rgba(212,175,106,.22),rgba(212,175,106,.05))}
@@ -696,7 +714,7 @@ function renderEditor(){
   h+='</div></div><div class="field"><label>MRP total on tag</label><div class="seg" id="pTot"><button data-t="1" class="'+(p.showTotal!==false?'on':'')+'">Show</button><button data-t="0" class="'+(p.showTotal===false?'on':'')+'">Hide</button></div></div>';
   h+='<div class="field"><label>Description on tag</label><div class="seg" id="pDesc"><button data-d="1" class="'+(p.showDesc?'on':'')+'">Show</button><button data-d="0" class="'+(p.showDesc?'':'on')+'">Hide</button></div></div>';
   h+='<div class="ed-actions"><button class="btn sm" id="pDup" title="Duplicate this panel">⧉ Duplicate</button><button class="btn sm danger" id="pDel" title="Delete this panel">🗑 Delete</button><button class="btn sm" id="pPrint" title="Open Print Tags with only this panel selected">🖨 Print this panel</button></div></div>';
-  h+='<table class="items"><thead><tr><th></th><th>#</th><th>Image</th><th>Code</th><th>Description</th><th class="r">MRP</th>'+(P.showStock?'<th class="r" title="GBW STOCK tab of the Quotation Studio sheet (refreshed with ⟳ Refresh)">GBW stock</th>':'')+'<th title="Enter a quantity to add this item to the tag MRP total. Leave blank to show it on the tag without adding it.">Qty</th><th class="r" title="MRP × QTY">In total</th><th class="r">Actions</th></tr></thead><tbody id="itBody">';
+  h+='<table class="items"><thead><tr><th></th><th>#</th><th>Image</th><th>Code</th><th title="Enter a quantity to add this item to the tag MRP total. Leave blank to show it on the tag without adding it.">Qty</th><th>Actions</th><th>Description</th><th class="r">MRP</th>'+(P.showStock?'<th class="r" title="GBW STOCK tab of the Quotation Studio sheet (refreshed with ⟳ Refresh)">GBW stock</th>':'')+'<th class="r" title="MRP × QTY">In total</th></tr></thead><tbody id="itBody">';
   if(!p.items.length) h+='<tr><td colspan="'+(P.showStock?10:9)+'" class="empty">No items yet — add them below</td></tr>';
   var sno=0;
   p.items.forEach(function(it,i){
@@ -707,15 +725,16 @@ function renderEditor(){
     else if(has && !isFinite(f.mrp)) chips+='<span class="chip bad">No MRP</span>';
     if(has && !f.img) chips+='<span class="chip mid">No image</span>';
     h+='<tr data-i="'+i+'"><td class="grip" title="Drag to reorder">⠿</td><td class="num">'+(has?sno:'')+'</td>';
-    h+='<td>'+(f.img?'<img class="thumb" loading="lazy" src="'+esc(f.img)+'" alt="">':'<div class="thumb none">no<br>image</div>')+'</td>';
+    h+='<td>'+(f.img?'<img class="thumb zoom" data-i="'+i+'" loading="lazy" src="'+esc(f.img)+'" alt="" title="Click to enlarge">':'<div class="thumb none">no<br>image</div>')+'</td>';
     h+='<td><input class="code-in" data-i="'+i+'" value="'+esc(has?f.code:'')+'" placeholder="Type code or name…" spellcheck="false" autocomplete="off"></td>';
+    h+='<td><input class="qty" type="number" min="0" step="1" data-i="'+i+'" value="'+(it.qty>0?esc(it.qty):'')+'" placeholder="—" title="Enter QTY to add to the MRP total; blank = shown on tag only"></td>';
+    h+='<td class="acts"><button data-act="above" title="Insert item above">↥</button><button data-act="below" title="Insert item below">↧</button><button data-act="dup" title="Duplicate item">⧉</button><button data-act="del" class="del" title="Remove item">✕</button></td>';
     h+='<td class="desc">'+esc(f.desc)+chips+'</td><td class="r mrp">'+(has?'₹ '+inr(f.mrp):'')+'</td>'+(P.showStock?'<td class="r">'+(has?stockCell(f.code):'')+'</td>':'');
-    h+='<td><input class="qty" type="number" min="0" step="1" data-i="'+i+'" value="'+(it.qty>0?esc(it.qty):'')+'" placeholder="—" title="Enter QTY to add to the MRP total; blank = shown on tag only"></td><td class="r" style="font-weight:600;'+(it.qty>0&&isFinite(f.mrp)?'':'color:#6f6556;font-weight:400')+'">'+(has?(it.qty>0&&isFinite(f.mrp)?'\u20B9 '+inr(f.mrp*it.qty):'not added'):'')+'</td>';
-    h+='<td class="acts"><button data-act="above" title="Insert item above">↥</button><button data-act="below" title="Insert item below">↧</button><button data-act="dup" title="Duplicate item">⧉</button><button data-act="del" class="del" title="Remove item">✕</button></td></tr>';
+    h+='<td class="r" style="font-weight:600;'+(it.qty>0&&isFinite(f.mrp)?'':'color:#6f6556;font-weight:400')+'">'+(has?(it.qty>0&&isFinite(f.mrp)?'\u20B9 '+inr(f.mrp*it.qty):'not added'):'')+'</td></tr>';
   });
   var cnt=liveItems(p).filter(function(it){ return it.qty>0; }).length;
   var oos=P.showStock&&STK_OK?liveItems(p).filter(function(it){ var q=stockOf(it.code); return !(q>0); }).length:0;
-  h+='</tbody><tfoot><tr><td colspan="'+(P.showStock?7:6)+'" class="r" style="padding:10px 8px;color:var(--muted)">'+(oos?'<span style="color:var(--red);margin-right:12px">'+oos+' item'+(oos>1?'s':'')+' with no GBW stock</span>':'')+'MRP total of '+cnt+' of '+liveItems(p).length+' items (only items with a QTY are added)'+(p.showTotal===false?' · <b>hidden on tag</b>':'')+'</td><td></td><td class="r" style="font-weight:700;font-size:15px;padding:10px 8px">\u20B9 '+inr(panelTotal(p))+'</td><td></td></tr></tfoot></table>';
+  h+='</tbody><tfoot><tr><td colspan="'+(P.showStock?9:8)+'" class="r" style="padding:10px 8px;color:var(--muted)">'+(oos?'<span style="color:var(--red);margin-right:12px">'+oos+' item'+(oos>1?'s':'')+' with no GBW stock</span>':'')+'MRP total of '+cnt+' of '+liveItems(p).length+' items (only items with a QTY are added)'+(p.showTotal===false?' · <b>hidden on tag</b>':'')+'</td><td class="r" style="font-weight:700;font-size:15px;padding:10px 8px">\u20B9 '+inr(panelTotal(p))+'</td></tr></tfoot></table>';
   h+='<div class="addbar"><label class="chk" style="margin:0;white-space:nowrap" title="Show the GBW STOCK column while editing (not printed on tags)"><input type="checkbox" id="optStock" '+(P.showStock?'checked':'')+'> GBW stock</label><input class="code-in" id="qa" placeholder="＋ Add item at the end — type a code or product name (e.g. 1111SM or towel rail chrome)…" spellcheck="false" autocomplete="off"><button class="btn" id="btnPaste">Paste list…</button></div>';
   h+='</div><div class="live"><h4>Tag preview</h4><div class="live-box" id="liveBox"></div><div class="live-note" id="liveNote"></div></div></div>';
   main.innerHTML=h;
@@ -753,9 +772,10 @@ function bindEditor(p){
     else if(a==='dup'){ mutate(function(){ p.items.splice(i+1,0,clone(p.items[i])); }); }
     else if(a==='del'){ var c=p.items[i].code; mutate(function(){ p.items.splice(i,1); }); if(c) toast('Removed '+c+' · Ctrl+Z to undo'); }
   });
-  body.querySelectorAll('.qty').forEach(function(inp){ inp.onchange=function(){ var i=+this.dataset.i, v=Math.max(0,Math.round(num(this.value))||0); mutate(function(){ p.items[i].qty=v; }); }; });
+  body.addEventListener('click',function(e){ var t=e.target.closest('img.zoom'); if(t) openZoom(p, +t.dataset.i); });
+  body.querySelectorAll('.qty').forEach(function(inp){ inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); var i=+this.dataset.i; this.blur(); setTimeout(function(){ var nx=document.querySelector('.code-in[data-i="'+(i+1)+'"]'); if(nx){ nx.focus(); } else { var q=$('qa'); if(q) q.focus(); } },60); } }; inp.onchange=function(){ var i=+this.dataset.i, v=Math.max(0,Math.round(num(this.value))||0); mutate(function(){ p.items[i].qty=v; }); }; });
   body.querySelectorAll('.code-in').forEach(function(inp){
-    attachAC(inp, function(code){ var i=+inp.dataset.i; if(canon(code)===canon(p.items[i].code)&&p.items[i].code){ renderEditor(); return; } mutate(function(){ p.items[i].code=canon(code); }); focusCode(i+1, true); });
+    attachAC(inp, function(code, byBlur){ var i=+inp.dataset.i; if(canon(code)===canon(p.items[i].code)&&p.items[i].code){ if(!byBlur){ renderEditor(); focusQty(i); } return; } mutate(function(){ p.items[i].code=canon(code); }); if(!byBlur) focusQty(i); });
   });
   attachAC($('qa'), function(code){ mutate(function(){ p.items.push({code:canon(code),qty:1}); }); var q=$('qa'); if(q) q.focus(); }, true);
   /* drag rows */
@@ -771,7 +791,29 @@ function bindEditor(p){
   body.ondragover=function(e){ if(dragI!==null) e.preventDefault(); };
   body.ondrop=function(e){ if(dragI===null) return; if(e.target.closest('tr[data-i]')) return; e.preventDefault(); var from=dragI; dragI=null; mutate(function(){ var it=p.items.splice(from,1)[0]; p.items.push(it); }); };
 }
+function focusQty(i){ setTimeout(function(){ var el=document.querySelector('.qty[data-i="'+i+'"]'); if(el){ el.focus(); el.select(); } },40); }
 function focusCode(i, onlyIfEmpty){ setTimeout(function(){ var el=document.querySelector('.code-in[data-i="'+i+'"]'); if(el){ if(onlyIfEmpty && el.value) return; el.focus(); } else if(onlyIfEmpty){ var q=$('qa'); if(q) q.focus(); } },30); }
+
+/* ================= IMAGE ZOOM (editor) ================= */
+function openZoom(p, start){
+  var idx=[]; p.items.forEach(function(it,i){ if(String(it.code||'').trim() && info(it.code).img) idx.push(i); });
+  var pos=idx.indexOf(start); if(pos<0) return;
+  var bg=document.createElement('div'); bg.className='zoom-bg';
+  bg.innerHTML='<button class="zoom-x" title="Close (Esc)">✕</button><button class="zoom-nav prev" title="Previous (←)">‹</button><div class="zoom-box"><div class="zoom-img"><img alt=""></div><div class="zoom-info"></div></div><button class="zoom-nav next" title="Next (→)">›</button>';
+  document.body.appendChild(bg);
+  function show(){
+    var i=idx[pos], it=p.items[i], f=info(it.code), sno=p.items.slice(0,i+1).filter(function(x){ return String(x.code||'').trim(); }).length;
+    bg.querySelector('.zoom-img img').src=f.img;
+    bg.querySelector('.zoom-info').innerHTML='<div class="zi-top"><span class="zi-no">#'+sno+'</span><span class="zi-code">'+esc(f.code)+'</span>'+(STK_OK?'<span class="zi-stk">GBW stock</span>'+stockCell(f.code):'')+'</div><div class="zi-desc">'+esc(f.desc||'')+'</div><div class="zi-bot"><span class="zi-mrp">MRP ₹ '+inr(f.mrp)+'</span><span class="zi-pos">'+esc(p.name)+' · '+(pos+1)+' / '+idx.length+'</span></div>';
+    bg.querySelector('.prev').style.visibility=pos>0?'visible':'hidden';
+    bg.querySelector('.next').style.visibility=pos<idx.length-1?'visible':'hidden';
+  }
+  function close(){ document.removeEventListener('keydown',kd,true); bg.remove(); }
+  function kd(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==='ArrowLeft'&&pos>0){ e.preventDefault(); pos--; show(); } else if(e.key==='ArrowRight'&&pos<idx.length-1){ e.preventDefault(); pos++; show(); } }
+  document.addEventListener('keydown',kd,true);
+  bg.addEventListener('click',function(e){ if(e.target.closest('.prev')){ if(pos>0){ pos--; show(); } return; } if(e.target.closest('.next')){ if(pos<idx.length-1){ pos++; show(); } return; } if(e.target.closest('.zoom-x')||e.target===bg) close(); });
+  show();
+}
 
 /* ================= AUTOCOMPLETE ================= */
 var AC={el:null, list:[], hi:0, cb:null, t:null};
@@ -824,7 +866,7 @@ function attachAC(inp, onPick, isAdd){
     else if(e.key==='Enter'){ e.preventDefault(); clearTimeout(AC.t); if(inp.value.trim() && !AC.list.length && open===false) showAC(inp); var code=AC.list.length?CAT.codes[AC.list[AC.hi]]:inp.value.trim(); if(!code) return; if(!AC.list.length && /\s/.test(code)){ toast('No product found for "'+code+'" — try the code or fewer words', true); return; } picked=true; hideAC(); if(isAdd) inp.value=''; onPick(code); }
     else if(e.key==='Escape'){ hideAC(); inp.value=orig; inp.blur(); }
   });
-  inp.addEventListener('blur',function(){ setTimeout(function(){ if(AC.el===inp) hideAC(); if(picked||inp._picked||isAdd||!inp.isConnected) return; var v=inp.value.trim(); if(v && v.toUpperCase()!==String(orig).toUpperCase()) onPick(v); },150); });
+  inp.addEventListener('blur',function(){ setTimeout(function(){ if(AC.el===inp) hideAC(); if(picked||inp._picked||isAdd||!inp.isConnected) return; var v=inp.value.trim(); if(v && v.toUpperCase()!==String(orig).toUpperCase()) onPick(v, true); },150); });
 }
 document.addEventListener('mousedown',function(e){ var row=e.target.closest('.ac-row'); if(row){ e.preventDefault(); var inp=AC.el, cb=AC.cb, code=CAT.codes[AC.list[+row.dataset.j]]; hideAC(); if(inp){ inp._picked=true; if(inp.id==='qa') inp.value=''; else inp.value=code; } if(cb) cb(code); } else if(!e.target.closest('#ac') && !e.target.classList.contains('code-in')) hideAC(); });
 
