@@ -279,7 +279,85 @@ mark{background:rgba(212,175,106,.38);color:#fff;padding:0;border-radius:2px}
   #printRoot .sheet{height:296.8mm}
 }
 @media (max-width:1180px){.live{display:none}}
-@media (max-width:800px){.side{width:200px}.status{display:none}}
+.mob-only{display:none}
+/* ===== PHONE LAYOUT ===== */
+@media (max-width:820px){
+  body{font-size:15px}
+  input,select,textarea{font-size:16px!important}
+  .mob-only{display:inline-flex}
+  .topbar{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .brand{flex:1 1 auto;min-width:0}.brand b{font-size:14px;letter-spacing:.04em}.brand span{font-size:8.5px;letter-spacing:.16em}
+  .topbar .spacer{display:none}
+  .topbar .lbl{display:none}
+  .topbar{gap:6px}
+  .topbar .btn{padding:7px 9px}
+  #btnSave{padding:7px 9px;font-size:12px}
+  .tabs{order:5;width:100%;margin-left:0}.tabs button{flex:1;padding:9px 6px}
+  .status{order:6;width:100%;display:flex;font-size:11px;max-width:none}
+  .view.on{display:block;height:auto}
+  .side{width:100%;border-right:0;min-height:auto}
+  .pl{overflow:visible}
+  .pl-grip{display:none}
+  .pl-item{padding:12px 10px}
+  .main{padding:10px 10px 60px;overflow:visible}
+  #viewEdit .main{display:none}
+  body.m-edit #viewEdit .side{display:none}
+  body.m-edit #viewEdit .main{display:block}
+  .ed-head{padding:12px;gap:10px}
+  .ed-head .field{width:100%}
+  .ed-head .field.grow{min-width:0}
+  #pName{width:100%}
+  .seg{width:100%}.seg button{flex:1}
+  .ed-actions{width:100%;flex-wrap:wrap}.ed-actions .btn{flex:1;justify-content:center}
+  #mBack{width:100%;justify-content:center;font-size:14px;padding:9px}
+  /* item rows become cards */
+  .items,.items tbody,.items tfoot{display:block;border-radius:12px}
+  .items thead{display:none}
+  .items tbody tr{display:grid;grid-template-columns:24px 62px minmax(0,1fr) 62px;grid-template-areas:"num img code qty" "num img acts stk" "desc desc desc desc" "mrp mrp tot tot";column-gap:8px;row-gap:4px;padding:10px;border-bottom:1px solid #2c261e}
+  .items tbody tr:last-child{border-bottom:0}
+  .items td{border:0!important;padding:0;background:transparent!important;min-width:0}
+  .items td input{min-width:0;max-width:100%;box-sizing:border-box}
+  .items td.grip{display:none}
+  .items td.num{grid-area:num;align-self:start;padding-top:9px}
+  .items td.ec-img{grid-area:img;align-self:start}
+  .items td.ec-code{grid-area:code}
+  .items td.ec-qty{grid-area:qty}
+  .items td.acts{grid-area:acts;text-align:left}
+  .items td.desc{grid-area:desc;min-width:0;margin-top:4px}
+  .items td.mrp{grid-area:mrp;text-align:left}
+  .items td.ec-stk{grid-area:stk;text-align:center;align-self:center}
+  .items td.ec-stk .stk{min-width:0;width:100%}
+  .items td.ec-tot{grid-area:tot;text-align:right}
+  .items td.ec-qty{align-self:center}
+  .items tbody tr{grid-template-columns:24px 62px minmax(0,1fr) 58px}
+  .items td.mrp:before{content:'MRP ';font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:600}
+  .items td.ec-tot:before{content:'TOTAL ';font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:600}
+  .items td.empty{display:block}
+  .thumb{width:58px;height:58px}
+  .code-in{width:100%;padding:9px 8px}
+  .qty{width:100%;padding:9px 4px}
+  .acts button{font-size:18px;padding:6px 10px;border:1px solid var(--line)!important;margin-right:4px;background:var(--card2)}
+  .items tfoot tr{display:flex;flex-direction:column;gap:4px;padding:10px}
+  .items tfoot td{display:block;padding:2px 0!important;text-align:left!important;border:0!important;background:transparent!important}
+  .items tbody tr:focus-within{background:rgba(212,175,106,.10)}
+  .addbar{flex-wrap:wrap}
+  .addbar .code-in{order:-1;width:100%;flex:1 1 100%}
+  .addbar .btn{flex:1;justify-content:center}
+  /* print */
+  .pside{width:100%}
+  .pv{padding:12px 10px 60px;overflow:visible}
+  .pv-bar{flex-wrap:wrap}
+  .pv-bar #btnPrint{width:100%;justify-content:center;order:5}
+  .pv-pages{justify-content:center}
+  /* popups */
+  .modal{padding:16px}
+  .zoom-bg{padding:12px;flex-direction:column}
+  .zoom-box{width:100%}
+  .zoom-img{height:55vh}
+  .zoom-nav{position:fixed;bottom:18px;z-index:2}
+  .zoom-nav.prev{left:18px}.zoom-nav.next{right:18px}
+  .zoom-x{top:10px;right:10px;z-index:2}
+}
 </style>
 </head>
 <body>
@@ -288,8 +366,8 @@ mark{background:rgba(212,175,106,.38);color:#fff;padding:0;border-radius:2px}
   <nav class="tabs"><button id="tabEdit" class="on">Panels &amp; Items</button><button id="tabPrint">Print Tags</button></nav>
   <div class="spacer"></div>
   <div class="status" id="status"><span class="dot"></span><span>Starting…</span></div>
-  <button class="btn" id="btnUndo" title="Undo (Ctrl+Z)">↶ Undo</button>
-  <button class="btn" id="btnRefresh" title="Reload catalogue and panels from Google Sheets">⟳ Refresh</button>
+  <button class="btn" id="btnUndo" title="Undo (Ctrl+Z)">↶<span class="lbl"> Undo</span></button>
+  <button class="btn" id="btnRefresh" title="Reload catalogue and panels from Google Sheets">⟳<span class="lbl"> Refresh</span></button>
   <button class="btn gold" id="btnSave" disabled>Save to Sheet</button>
   <button class="btn" id="btnSettings" title="Settings">⚙</button>
 </header>
@@ -706,7 +784,7 @@ function renderEditor(){
   if(!p){ main.innerHTML='<div class="welcome"><h2>No panels yet</h2><p>'+(S.loadedPanels?'Your AREAS tab is empty. Create the first panel.':'Loading panels from the Google Sheet…')+'</p><button class="btn primary" id="wcNew">＋ New panel</button></div>'; $('wcNew').onclick=newPanel; return; }
   S.sel=p.uid;
   var auto=autoTags(p), h='<div class="ed-wrap"><div class="ed-col">';
-  h+='<div class="ed-head"><div class="field"><label>Panel</label><input id="pName" value="'+esc(p.name)+'" spellcheck="false"></div>';
+  h+='<div class="ed-head"><button class="btn sm mob-only" id="mBack">‹ All panels</button><div class="field"><label>Panel</label><input id="pName" value="'+esc(p.name)+'" spellcheck="false"></div>';
   h+='<div class="field grow"><label>Title on tag (optional)</label><input id="pTitle" value="'+esc(p.title||'')+'" placeholder="e.g. KUBIX PRIME · CHROME"></div>';
   h+='<div class="field"><label>4×6 tags for this panel</label><div class="seg" id="pSize">';
   var cur=parseInt(p.size,10)>0?String(parseInt(p.size,10)):'AUTO';
@@ -725,12 +803,12 @@ function renderEditor(){
     else if(has && !isFinite(f.mrp)) chips+='<span class="chip bad">No MRP</span>';
     if(has && !f.img) chips+='<span class="chip mid">No image</span>';
     h+='<tr data-i="'+i+'"><td class="grip" title="Drag to reorder">⠿</td><td class="num">'+(has?sno:'')+'</td>';
-    h+='<td>'+(f.img?'<img class="thumb zoom" data-i="'+i+'" loading="lazy" src="'+esc(f.img)+'" alt="" title="Click to enlarge">':'<div class="thumb none">no<br>image</div>')+'</td>';
-    h+='<td><input class="code-in" data-i="'+i+'" value="'+esc(has?f.code:'')+'" placeholder="Type code or name…" spellcheck="false" autocomplete="off"></td>';
-    h+='<td><input class="qty" type="number" min="0" step="1" data-i="'+i+'" value="'+(it.qty>0?esc(it.qty):'')+'" placeholder="—" title="Enter QTY to add to the MRP total; blank = shown on tag only"></td>';
+    h+='<td class="ec-img">'+(f.img?'<img class="thumb zoom" data-i="'+i+'" loading="lazy" src="'+esc(f.img)+'" alt="" title="Click to enlarge">':'<div class="thumb none">no<br>image</div>')+'</td>';
+    h+='<td class="ec-code"><input class="code-in" data-i="'+i+'" value="'+esc(has?f.code:'')+'" placeholder="Type code or name…" spellcheck="false" autocomplete="off"></td>';
+    h+='<td class="ec-qty"><input class="qty" type="number" min="0" step="1" data-i="'+i+'" value="'+(it.qty>0?esc(it.qty):'')+'" placeholder="—" title="Enter QTY to add to the MRP total; blank = shown on tag only"></td>';
     h+='<td class="acts"><button data-act="above" title="Insert item above">↥</button><button data-act="below" title="Insert item below">↧</button><button data-act="dup" title="Duplicate item">⧉</button><button data-act="del" class="del" title="Remove item">✕</button></td>';
-    h+='<td class="desc">'+esc(f.desc)+chips+'</td><td class="r mrp">'+(has?'₹ '+inr(f.mrp):'')+'</td>'+(P.showStock?'<td class="r">'+(has?stockCell(f.code):'')+'</td>':'');
-    h+='<td class="r" style="font-weight:600;'+(it.qty>0&&isFinite(f.mrp)?'':'color:#6f6556;font-weight:400')+'">'+(has?(it.qty>0&&isFinite(f.mrp)?'\u20B9 '+inr(f.mrp*it.qty):'not added'):'')+'</td></tr>';
+    h+='<td class="desc">'+esc(f.desc)+chips+'</td><td class="r mrp">'+(has?'₹ '+inr(f.mrp):'')+'</td>'+(P.showStock?'<td class="r ec-stk">'+(has?stockCell(f.code):'')+'</td>':'');
+    h+='<td class="r ec-tot" style="font-weight:600;'+(it.qty>0&&isFinite(f.mrp)?'':'color:#6f6556;font-weight:400')+'">'+(has?(it.qty>0&&isFinite(f.mrp)?'\u20B9 '+inr(f.mrp*it.qty):'not added'):'')+'</td></tr>';
   });
   var cnt=liveItems(p).filter(function(it){ return it.qty>0; }).length;
   var oos=P.showStock&&STK_OK?liveItems(p).filter(function(it){ var q=stockOf(it.code); return !(q>0); }).length:0;
@@ -759,6 +837,7 @@ function bindEditor(p){
   $('pTitle').onchange=function(){ var v=this.value.trim(); mutate(function(){ p.title=v; }); };
   $('pSize').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; mutate(function(){ p.size=b.dataset.sz; }); };
   $('pDup').onclick=function(){ dupPanel(p); };
+  $('mBack').onclick=function(){ document.body.classList.remove('m-edit'); window.scrollTo(0,0); var on=document.querySelector('.pl-item.on'); if(on) on.scrollIntoView({block:'center'}); };
   $('pPrint').onclick=function(){ S.printSel={}; S.pSeq=0; setSel(p.uid,true); S.pFind=''; savePsel(); setView('print'); };
   $('pDesc').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; mutate(function(){ p.showDesc=b.dataset.d==='1'; }); };
   $('pTot').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; mutate(function(){ p.showTotal=b.dataset.t==='1'; }); };
@@ -848,8 +927,8 @@ function showAC(inp){
       h+='<div class="ac-row'+(j===0?' on':'')+'" data-j="'+j+'">'+(im?'<img loading="lazy" src="'+esc(im)+'">':'<div class="noimg"></div>')+'<div class="t"><div class="c">'+hl(c,q)+'</div><div class="d">'+hl(CAT.descs[k],q)+(CAT.brands[k]?' · '+esc(CAT.brands[k]):'')+'</div></div><div class="m">₹ '+inr(CAT.mrps[k])+(STK_OK?'<div class="acs">'+stockCell(CAT.codes[k])+'</div>':'')+'</div></div>'; });
     box.innerHTML=h+'<div class="ac-foot">↑ ↓ to move · Enter to pick · Esc to close</div>';
   }
-  var r=inp.getBoundingClientRect(), w=Math.max(r.width,560); box.style.width=w+'px';
-  box.style.left=Math.min(r.left, window.innerWidth-w-10)+'px';
+  var r=inp.getBoundingClientRect(), w=Math.min(Math.max(r.width,560), window.innerWidth-16); box.style.width=w+'px';
+  box.style.left=Math.max(8,Math.min(r.left, window.innerWidth-w-8))+'px';
   var below=window.innerHeight-r.bottom; if(below<260 && r.top>below){ box.style.top=''; box.style.bottom=(window.innerHeight-r.top+4)+'px'; } else { box.style.bottom=''; box.style.top=(r.bottom+4)+'px'; }
   box.style.display='block';
 }
@@ -877,7 +956,7 @@ function newPanel(){
     if(!r) return; var nm=String(r.name||'').trim().toUpperCase(); if(!nm){ toast('Name is required', true); return; }
     if(S.panels.some(function(p){ return p.name===nm; })){ toast(nm+' already exists', true); return; }
     var cur=curPanel(), at=cur?S.panels.indexOf(cur)+1:S.panels.length, np={uid:uid(),name:nm,title:String(r.title||'').trim(),size:'AUTO',showTotal:true,showDesc:false,items:[]};
-    mutate(function(){ S.panels.splice(at,0,np); S.sel=np.uid; });
+    mutate(function(){ S.panels.splice(at,0,np); S.sel=np.uid; }); if(isMobile()) document.body.classList.add('m-edit');
     setTimeout(function(){ var q=$('qa'); if(q) q.focus(); },50);
   });
 }
@@ -999,7 +1078,7 @@ function openUpload(){
 }
 function bindPanelList(){
   var box=$('panelList'), dragU=null;
-  box.onclick=function(e){ var it=e.target.closest('.pl-item'); if(!it) return; S.sel=it.dataset.uid; renderPanelList(); renderEditor(); };
+  box.onclick=function(e){ var it=e.target.closest('.pl-item'); if(!it) return; S.sel=it.dataset.uid; renderPanelList(); renderEditor(); if(isMobile()){ document.body.classList.add('m-edit'); window.scrollTo(0,0); } };
   box.ondragstart=function(e){ var it=e.target.closest('.pl-item'); if(!it) return; dragU=it.dataset.uid; try{ e.dataTransfer.setData('text/plain','panel'); }catch(x){} };
   box.ondragover=function(e){ if(!dragU) return; e.preventDefault(); var it=e.target.closest('.pl-item'); box.querySelectorAll('.dragover').forEach(function(x){x.classList.remove('dragover');}); if(it) it.classList.add('dragover'); };
   box.ondragend=function(){ dragU=null; box.querySelectorAll('.dragover').forEach(function(x){x.classList.remove('dragover');}); };
@@ -1070,6 +1149,7 @@ var PAGES=[];
 function renderPrint(){
   renderPrintSide();
   var tags=selectedTags(); PAGES=pack(tags);
+  if(isMobile() && !S.mzInit){ S.mzInit=true; $('pvZoom').value=Math.max(25,Math.min(100,Math.floor((window.innerWidth-28)/793.7*100))); }
   var box=$('pvPages'), z=(+$('pvZoom').value||45)/100, h='';
   PAGES.forEach(function(pg,i){
     var names=pg.map(function(t){ return t.p.name+(t.of>1?' ('+(t.idx+1)+'/'+t.of+')':''); });
@@ -1151,6 +1231,7 @@ function downloadCSV(){
 }
 
 /* ================= SHELL ================= */
+function isMobile(){ return window.matchMedia('(max-width: 820px)').matches; }
 function setView(v){ S.view=v; $('viewEdit').classList.toggle('on',v==='edit'); $('viewPrint').classList.toggle('on',v==='print'); $('tabEdit').classList.toggle('on',v==='edit'); $('tabPrint').classList.toggle('on',v==='print'); hideAC(); if(v==='print') renderPrint(); else renderEditor(); }
 function renderAll(){ updateSaveBtn(); renderPanelList(); if(S.view==='print') renderPrint(); else renderEditor(); }
 $('tabEdit').onclick=function(){ setView('edit'); };
