@@ -95,6 +95,11 @@ input:focus,select:focus,textarea:focus,.search:focus{outline:none;border-color:
 .items tfoot td{background:#14110d;border-top:1px solid #4a3d29}
 .items tr:last-child td{border-bottom:0}
 .items tr.dragover td{border-top:2px solid var(--gold)}
+.items td.grip{touch-action:none}
+.items tr.drop-before td{box-shadow:inset 0 3px 0 var(--gold)}
+.items tr.drop-after td{box-shadow:inset 0 -3px 0 var(--gold)}
+body.row-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+body.row-dragging .items td.grip{cursor:grabbing}
 .items tr.dragging{opacity:.4}
 .items .grip{cursor:grab;color:#5a5145;width:22px;text-align:center;user-select:none}
 .items .num{width:30px;font-weight:700;color:var(--gold2)}
@@ -313,12 +318,16 @@ mark{background:rgba(212,175,106,.38);color:#fff;padding:0;border-radius:2px}
   /* item rows become cards */
   .items,.items tbody,.items tfoot{display:block;border-radius:12px}
   .items thead{display:none}
-  .items tbody tr{display:grid;grid-template-columns:24px 62px minmax(0,1fr) 62px;grid-template-areas:"num img code qty" "num img acts stk" "desc desc desc desc" "mrp mrp tot tot";column-gap:8px;row-gap:4px;padding:10px;border-bottom:1px solid #2c261e}
+  .items tbody tr{display:grid;grid-template-columns:24px 62px minmax(0,1fr) 62px;grid-template-areas:"num img code qty" "grip img acts stk" "desc desc desc desc" "mrp mrp tot tot";column-gap:8px;row-gap:4px;padding:10px;border-bottom:1px solid #2c261e}
   .items tbody tr:last-child{border-bottom:0}
   .items td{border:0!important;padding:0;background:transparent!important;min-width:0}
   .items td input{min-width:0;max-width:100%;box-sizing:border-box}
-  .items td.grip{display:none}
-  .items td.num{grid-area:num;align-self:start;padding-top:9px}
+  .items td.grip{grid-area:grip;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold2);min-height:44px;margin-left:-6px;width:34px}
+  .items tbody tr.drop-before{box-shadow:inset 0 4px 0 var(--gold)}
+  .items tbody tr.drop-after{box-shadow:inset 0 -4px 0 var(--gold)}
+  .items tbody tr.drop-before td,.items tbody tr.drop-after td{box-shadow:none}
+  .items tbody tr.dragging{opacity:.45;background:var(--goldtint)}
+  .items td.num{grid-area:num;align-self:center}
   .items td.ec-img{grid-area:img;align-self:start}
   .items td.ec-code{grid-area:code}
   .items td.ec-qty{grid-area:qty}
@@ -857,18 +866,28 @@ function bindEditor(p){
     attachAC(inp, function(code, byBlur){ var i=+inp.dataset.i; if(canon(code)===canon(p.items[i].code)&&p.items[i].code){ if(!byBlur){ renderEditor(); focusQty(i); } return; } mutate(function(){ p.items[i].code=canon(code); }); if(!byBlur) focusQty(i); });
   });
   attachAC($('qa'), function(code){ mutate(function(){ p.items.push({code:canon(code),qty:1}); }); var q=$('qa'); if(q) q.focus(); }, true);
-  /* drag rows */
-  var dragI=null;
-  body.querySelectorAll('tr[data-i]').forEach(function(tr){
-    var grip=tr.querySelector('.grip');
-    grip.onmousedown=function(){ tr.draggable=true; };
-    tr.ondragstart=function(e){ dragI=+tr.dataset.i; tr.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain','row'); }catch(x){} };
-    tr.ondragend=function(){ tr.draggable=false; tr.classList.remove('dragging'); body.querySelectorAll('.dragover').forEach(function(x){ x.classList.remove('dragover'); }); };
-    tr.ondragover=function(e){ if(dragI===null) return; e.preventDefault(); body.querySelectorAll('.dragover').forEach(function(x){ x.classList.remove('dragover'); }); tr.classList.add('dragover'); };
-    tr.ondrop=function(e){ e.preventDefault(); var to=+tr.dataset.i, from=dragI; dragI=null; if(from===null||from===to) return; mutate(function(){ var it=p.items.splice(from,1)[0]; p.items.splice(from<to?to-1:to,0,it); }); };
+  /* drag rows by the ⠿ handle — pointer events, so it works with mouse, finger and pen */
+  body.querySelectorAll('td.grip').forEach(function(g){
+    g.addEventListener('pointerdown',function(e){
+      if(e.button>0) return; e.preventDefault(); hideAC();
+      var tr=g.closest('tr'), from=+tr.dataset.i, rows=[].slice.call(body.querySelectorAll('tr[data-i]')), target=null, after=false, raf=0, lx=e.clientX, ly=e.clientY;
+      tr.classList.add('dragging'); document.body.classList.add('row-dragging');
+      try{ g.setPointerCapture(e.pointerId); }catch(x){}
+      function clear(){ rows.forEach(function(r){ r.classList.remove('drop-before','drop-after'); }); }
+      function mark(){ clear(); var el=document.elementFromPoint(lx,ly), r=el&&el.closest?el.closest('tr[data-i]'):null; if(!r||r.parentNode!==body){ target=null; return; } var b=r.getBoundingClientRect(); after=ly>b.top+b.height/2; target=r; r.classList.add(after?'drop-after':'drop-before'); }
+      function tick(){ var H=window.innerHeight, sp=ly<90?-14:(ly>H-90?14:0); if(sp){ if(isMobile()) window.scrollBy(0,sp); else $('editMain').scrollTop+=sp; mark(); } raf=requestAnimationFrame(tick); }
+      function move(ev){ ev.preventDefault(); lx=ev.clientX; ly=ev.clientY; mark(); }
+      function up(){
+        cancelAnimationFrame(raf); g.removeEventListener('pointermove',move); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up);
+        tr.classList.remove('dragging'); document.body.classList.remove('row-dragging'); clear();
+        if(!target) return; var to=+target.dataset.i+(after?1:0); if(to>from) to--; if(to===from) return;
+        mutate(function(){ var it=p.items.splice(from,1)[0]; p.items.splice(to,0,it); });
+        toast('Moved to position '+(to+1));
+      }
+      g.addEventListener('pointermove',move); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up);
+      raf=requestAnimationFrame(tick);
+    });
   });
-  body.ondragover=function(e){ if(dragI!==null) e.preventDefault(); };
-  body.ondrop=function(e){ if(dragI===null) return; if(e.target.closest('tr[data-i]')) return; e.preventDefault(); var from=dragI; dragI=null; mutate(function(){ var it=p.items.splice(from,1)[0]; p.items.push(it); }); };
 }
 function focusQty(i){ setTimeout(function(){ var el=document.querySelector('.qty[data-i="'+i+'"]'); if(el){ el.focus(); el.select(); } },40); }
 function focusCode(i, onlyIfEmpty){ setTimeout(function(){ var el=document.querySelector('.code-in[data-i="'+i+'"]'); if(el){ if(onlyIfEmpty && el.value) return; el.focus(); } else if(onlyIfEmpty){ var q=$('qa'); if(q) q.focus(); } },30); }
