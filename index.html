@@ -550,8 +550,8 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
 /* ── product viewer (Add Products → tap a picture) ── */
 /* full screen: the card covers the whole window (less a small margin and the two arrows),
    the picture takes every bit of height the details strip does not use */
-#img-zoom{position:fixed;inset:0;z-index:10001;background:rgba(4,6,9,0.92);display:none;align-items:center;justify-content:center;gap:12px;padding:12px}
-#img-zoom .iz-card{position:relative;flex:1 1 auto;min-width:0;height:calc(100vh - 24px);height:calc(100dvh - 24px);display:flex;flex-direction:column;background:#1B1712;border:1px solid rgba(201,168,76,0.55);border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,0.7)}
+#img-zoom{position:fixed;inset:0;z-index:10001;background:rgba(4,6,9,0.92);display:none;align-items:stretch;justify-content:center;gap:12px;padding:calc(12px + var(--safe-t)) calc(12px + env(safe-area-inset-right)) calc(12px + var(--safe-b)) calc(12px + env(safe-area-inset-left))}
+#img-zoom .iz-card{position:relative;flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;background:#1B1712;border:1px solid rgba(201,168,76,0.55);border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,0.7)}
 #img-zoom .iz-pic{position:relative;background:#fff;flex:1 1 auto;min-height:0}
 #img-zoom .iz-img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain;display:block}
 #img-zoom .iz-none{position:absolute;inset:24px;display:flex;align-items:center;justify-content:center;color:#8A8F98;font-family:'Jost',sans-serif;font-size:15px;letter-spacing:.5px;border:2px dashed #DADDE2;border-radius:10px}
@@ -572,8 +572,10 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
 #img-zoom .iz-pos{font-size:12px;color:#A89F8C;letter-spacing:.5px}
 #img-zoom .iz-up{background:transparent;color:#E8D08A;border:1px solid rgba(201,168,76,0.5);border-radius:7px;padding:7px 13px;font-family:'Jost',sans-serif;font-size:11px;font-weight:800;letter-spacing:.6px;cursor:pointer}
 #img-zoom .iz-up:hover{background:rgba(201,168,76,0.12)}
-#img-zoom .iz-x{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,0.12);background:rgba(255,255,255,0.92);color:#333;font-size:15px;cursor:pointer}
-#img-zoom .iz-nav{flex-shrink:0;width:58px;height:58px;border-radius:50%;background:#1B1712;border:1px solid rgba(201,168,76,0.55);color:#E2C766;font-size:30px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding-bottom:4px}
+#img-zoom .iz-x{position:absolute;top:10px;right:10px;z-index:4;width:44px;height:44px;border-radius:50%;border:1.5px solid #C9A84C;background:rgba(27,23,18,0.92);color:#FFF;font-size:19px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,0.35)}
+#img-zoom .iz-x:hover{background:#2A2318}
+#img-zoom .iz-close,#img-zoom .iz-hint{display:none}
+#img-zoom .iz-nav{flex-shrink:0;align-self:center;width:58px;height:58px;border-radius:50%;background:#1B1712;border:1px solid rgba(201,168,76,0.55);color:#E2C766;font-size:30px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding-bottom:4px}
 #img-zoom .iz-nav:hover{background:#2A2318}
 /* tablets and phones: the arrows sit on the picture, so the card can use the full width */
 @media (max-width:900px){
@@ -585,8 +587,13 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
 @media (max-width:700px){
   #img-zoom .iz-prev{left:14px}
   #img-zoom .iz-next{right:14px}
-  #img-zoom{padding:6px;gap:0}
-  #img-zoom .iz-card{height:calc(100vh - 12px);height:calc(100dvh - 12px);border-radius:12px}
+  /* phone: a dark strip on top with a big ✕ CLOSE — tapping the strip closes too */
+  #img-zoom{padding:calc(var(--safe-t) + 58px) 6px calc(var(--safe-b) + 6px);gap:0}
+  #img-zoom .iz-card{border-radius:12px}
+  #img-zoom .iz-x{display:none}
+  #img-zoom .iz-close{display:flex;align-items:center;gap:8px;position:absolute;top:calc(var(--safe-t) + 8px);right:8px;height:42px;padding:0 18px;border-radius:21px;border:1.5px solid #C9A84C;background:#1B1712;color:#FFF;font-family:'Jost',sans-serif;font-size:14px;font-weight:800;letter-spacing:1.2px;cursor:pointer}
+  #img-zoom .iz-close b{font-size:18px;line-height:1;color:#E2C766}
+  #img-zoom .iz-hint{position:absolute;top:calc(var(--safe-t) + 8px);left:12px;height:42px;display:flex;align-items:center;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.5px;color:#A89F8C;pointer-events:none}
   #img-zoom .iz-img{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
   #img-zoom .iz-none{inset:14px}
   #img-zoom .iz-info{padding:10px 14px}
@@ -942,6 +949,36 @@ textarea.c-inp{resize:none;height:72px}
   @page{margin:12mm 8mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font-family:'Jost',sans-serif;font-size:8px;color:#888}}
   @page{counter-increment:page}
 }
+/* ── Stock Availability table: the columns of the stock app ── */
+.sk-t{width:100%;border-collapse:separate;border-spacing:0;min-width:1320px;font-family:'Jost',sans-serif}
+.sk-t th{padding:8px 6px;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--gold-l);text-align:center;background:#1A2330;border-bottom:1px solid rgba(201,168,76,0.3);line-height:1.25;white-space:nowrap;vertical-align:middle}
+.sk-t th.sk-rd{background:#3A2A12;color:#F4D48A}
+.sk-t th.sk-br{background:#2E2218;color:#E9B48C}
+.sk-t th small{display:block;font-size:8.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#C9B88A;margin-top:2px}
+.sk-t td{padding:7px 6px;font-size:11.5px;color:#D8E4EC;text-align:center;border-bottom:1px solid rgba(255,255,255,0.06);vertical-align:middle;background:var(--ink2)}
+.sk-t tr.sk-na td{background:linear-gradient(rgba(224,96,96,0.09),rgba(224,96,96,0.09)),var(--ink2)}
+.sk-t .sk-s1{position:sticky;left:0;z-index:2;width:38px;min-width:38px;max-width:38px}
+.sk-t .sk-s2{position:sticky;left:38px;z-index:2;box-shadow:inset -1px 0 0 rgba(201,168,76,0.25)}
+.sk-t th.sk-s1,.sk-t th.sk-s2{z-index:3}
+.sk-t td.sk-code{font-family:'Cinzel',serif;font-size:11px;font-weight:600;color:var(--gold-l);text-align:left;white-space:nowrap}
+.sk-t td.sk-name{text-align:left;font-size:11px;color:#C0D4E4;min-width:200px;max-width:300px;line-height:1.35}
+.sk-t td.sk-m{color:#9FB3C4}
+.sk-t td.sk-k{font-family:Consolas,monospace;font-weight:700;color:#7FD1C3;font-size:11px}
+.sk-t td.sk-rdc{background:linear-gradient(rgba(244,212,138,0.07),rgba(244,212,138,0.07)),var(--ink2)}
+.sk-t input.rd-in{width:62px;padding:6px 4px;text-align:center;background:#FFF6CC;color:#1F3A93;border:1px solid #D9B44A;border-radius:5px;font-family:'Jost',sans-serif;font-size:13px;font-weight:800;-moz-appearance:textfield}
+.sk-t input.rd-in::-webkit-outer-spin-button,.sk-t input.rd-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sk-t input.rd-in:focus{outline:2px solid var(--gold);outline-offset:1px}
+.sk-t td.sk-val{font-weight:700;color:#F4D48A;white-space:nowrap}
+.sk-t tfoot td{background:#14202B;border-top:2px solid rgba(201,168,76,0.45);border-bottom:none;font-weight:800;color:#F0F4F8;padding:9px 6px}
+.sk-t tfoot td.sk-tl{color:var(--gold-l);font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;text-align:left}
+.sk-t tfoot td.sk-gold{color:#F4D48A;font-size:12.5px;white-space:nowrap}
+.sk-t tfoot small{display:block;font-size:8.5px;font-weight:600;color:#C9B88A}
+.sk-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:'Jost',sans-serif;font-size:11px;color:var(--muted2)}
+.sk-ctl .sk-box{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:5px 8px}
+.sk-ctl input{width:52px;padding:5px 4px;text-align:center;background:#FFF6CC;color:#1F3A93;border:1px solid #D9B44A;border-radius:5px;font-weight:800;font-size:12px}
+.sk-ctl button{background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--muted2);border-radius:14px;padding:5px 10px;font-family:'Jost',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.4px;cursor:pointer}
+.sk-ctl button.on{background:rgba(201,168,76,0.18);border-color:var(--gold);color:var(--gold-l)}
+.sk-ctl b{color:var(--gold-l)}
 </style>
 
 <style id="front-page-border-fix">
@@ -1992,7 +2029,8 @@ Guest Bath, AQT-CHR-3057, 2"></textarea>
       <!-- Availability filter -->
       <div id="stock-filter" style="display:flex;gap:6px;flex-wrap:wrap"></div>
 
-      <div style="font-family:'Jost',sans-serif;font-size:10px;color:var(--muted2);line-height:1.6">Status is auto-judged on <b style="color:var(--gold-l)">GBW Stock</b> vs <b style="color:var(--gold-l)">Order Qty</b>. Tap any status to override it manually.</div>
+      <div id="stock-ctl" class="sk-ctl"></div>
+      <div id="stock-hint" style="font-family:'Jost',sans-serif;font-size:10px;color:var(--muted2);line-height:1.6">Status is auto-judged on <b style="color:var(--gold-l)">GBW Stock</b> vs <b style="color:var(--gold-l)">Order Qty</b>. Tap any status to override it manually.</div>
     </div>
 
     <!-- Empty state -->
@@ -2004,19 +2042,10 @@ Guest Bath, AQT-CHR-3057, 2"></textarea>
     <!-- Availability table -->
     <div id="stock-table-wrap" style="display:none;flex-shrink:0;background:var(--ink2);border:1px solid rgba(201,168,76,0.18);border-radius:10px;overflow:hidden">
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-        <table style="width:100%;border-collapse:collapse;min-width:640px">
-          <thead>
-            <tr style="background:rgba(201,168,76,0.1)">
-              <th style="padding:9px 8px;font-family:'Jost',sans-serif;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gold-l);text-align:center;border-bottom:1px solid rgba(201,168,76,0.2)">SR</th>
-              <th style="padding:9px 8px;font-family:'Jost',sans-serif;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gold-l);text-align:left;border-bottom:1px solid rgba(201,168,76,0.2)">Code</th>
-              <th style="padding:9px 8px;font-family:'Jost',sans-serif;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gold-l);text-align:center;border-bottom:1px solid rgba(201,168,76,0.2)">Order Qty</th>
-              <th style="padding:9px 8px;font-family:'Jost',sans-serif;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gold-l);text-align:center;border-bottom:1px solid rgba(201,168,76,0.2)">Status</th>
-              <th style="padding:9px 8px;font-family:'Jost',sans-serif;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gold-l);text-align:center;border-bottom:1px solid rgba(201,168,76,0.2)">Image</th>
-              <th style="padding:9px 8px;font-family:'Jost',sans-serif;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gold-l);text-align:left;border-bottom:1px solid rgba(201,168,76,0.2)">Item Name</th>
-              <th style="padding:9px 8px;font-family:'Jost',sans-serif;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gold-l);text-align:center;border-bottom:1px solid rgba(201,168,76,0.2)">GBW Stock</th>
-            </tr>
-          </thead>
+        <table id="stock-table" class="sk-t">
+          <thead id="stock-thead"></thead>
           <tbody id="stock-tbody"></tbody>
+          <tfoot id="stock-tfoot"></tfoot>
         </table>
       </div>
     </div>
@@ -2302,7 +2331,7 @@ function fixMojibake(t){
 let ALL=PRODUCTS_RAW.map(r=>({code:r[0],desc:fixMojibake(r[1]),brand:r[2]||'',sdp:r[3]||0,nrp:r[4],mrp:r[5],hsn:r[6]||'',gst:r[7]||0,sdp_net:r[8],nrp_basic:r[9]||0,sdp_basic:r[10]||0}));
 let PMAP={};ALL.forEach(p=>{PMAP[p.code]=p;});
 
-const S={items:[],disc:0,mode:'NRP',brandDisc:{},charges:{cartage:0,install:0,olddue:0,advance:0},stockOverrides:{},stockFilter:'ALL'};   // brandDisc: BRAND → its own %, charges: rupees added after the products total   // stockOverrides: code → 'AVAILABLE'|'NOT AVAILABLE' (manual override of auto status)
+const S={items:[],disc:0,mode:'NRP',brandDisc:{},charges:{cartage:0,install:0,olddue:0,advance:0},stockOverrides:{},stockFilter:'ALL',rdms:{},rdmsDisc:4,stockJudge:'URGENT'};   // brandDisc: BRAND → its own %, charges: rupees added after the products total   // stockOverrides: code → 'AVAILABLE'|'NOT AVAILABLE' (manual override of auto status)
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fmtN=n=>{ const v=Math.round(n||0)||0, t=new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(Math.abs(v)); return v<0 ? '−'+t : t; };   // −1,800 for a returned line
@@ -2484,8 +2513,23 @@ function goPreview(){ dropBlankRows(); dropEmptyBathrooms(); renderPreview(); sh
 
 // ── STOCK AVAILABILITY ──────────────────────────────────────────────
 // Auto status: AVAILABLE when GBW stock is known AND >= order qty; otherwise NOT AVAILABLE.
+/* the stock app's two ways of judging: URGENT on GBW stock, ACTUAL on net stock */
+function stockEx(code){ return (typeof STOCK_EXTRA!=='undefined' && STOCK_EXTRA[code]) || {}; }
+function _exNum(v){ return (v===null || v===undefined || v==='') ? null : Number(v); }
+function netStockOf(code){
+  const ex=stockEx(code), n=_exNum(ex.net), pend=_exNum(ex.pending), st=getStock(code);
+  if(n!==null && !isNaN(n)) return n;
+  return (pend!==null && st!==null) ? st-pend : null;
+}
+function hasNetStock(){
+  const X=(typeof STOCK_EXTRA!=='undefined') ? STOCK_EXTRA : {};
+  for(const k in X){ const e=X[k]; if(e && ((e.net!=null && e.net!=='') || (e.pending!=null && e.pending!==''))) return true; }
+  return false;
+}
+function stockJudgeOn(){ return (S.stockJudge==='ACTUAL' && hasNetStock()) ? 'ACTUAL' : 'URGENT'; }
 function autoStockStatus(item){
-  const st=getStock(item.code);
+  let st=getStock(item.code);
+  if(stockJudgeOn()==='ACTUAL' && st!==null){ const n=netStockOf(item.code); st=(n===null ? st : n); }
   return (st!==null && st>=item.qty) ? 'AVAILABLE' : 'NOT AVAILABLE';
 }
 function effectiveStockStatus(item){
@@ -2560,43 +2604,33 @@ function renderStock(){
 
   const f = S.stockFilter || 'ALL';
   renderStockChips(G.length, avail, notAvail);
+  renderStockCtl();
 
   // Keep each product's serial number so a filtered row still matches the
   // same row in the full list and in the PDF.
   const rows = G.filter(g => f === 'ALL' || g.status === f);
+  const C = stockCols(G);
+  $('stock-thead').innerHTML = '<tr>' + C.map(c=>'<th class="'+(c.cls||'')+'">'+c.h+'</th>').join('') + '</tr>';
+
+  // keep the RDMS box being typed in across a re-render (live sync, brand data arriving)
+  const ae=document.activeElement, keepCode=(ae && ae.classList && ae.classList.contains('rd-in')) ? ae.dataset.code : null;
+  const caret=keepCode ? ae.value.length : 0;
 
   if(!rows.length){
-    tb.innerHTML = '<tr><td colspan="7" style="padding:30px 14px;text-align:center;font-family:\'Cormorant\',serif;font-style:italic;font-size:14px;color:var(--muted2)">'
+    tb.innerHTML = '<tr><td colspan="'+C.length+'" style="padding:30px 14px;text-align:center;font-family:\'Cormorant\',serif;font-style:italic;font-size:14px;color:var(--muted2)">'
       + (f === 'AVAILABLE' ? 'Nothing in this quotation is available right now.'
                            : 'Everything in this quotation is available \u2014 nothing is out of stock.')
       + '</td></tr>';
   } else {
-    tb.innerHTML = rows.map(r=>{
-      const item=r.item;
-      const isAvail=r.status==='AVAILABLE';
-      const st=getStock(item.code);
-      const stDisp=(st===null)?'\u2014':fmtN(st);
-      const stColor=(st===null)?'var(--muted)':(st>0?'#4ADF90':'#FF9B8F');
-      const overridden=!!S.stockOverrides[item.code];
-      const url=IMAGE_MAP[item.code]||'';
-      const img=url
-        ? `<div style="width:40px;height:40px;background:#fff;border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="${url}" onerror="this.parentNode.innerHTML=''" style="width:40px;height:40px;object-fit:contain"/></div>`
-        : `<div style="width:40px;height:40px;background:var(--ink4);border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--muted)">IMG</div>`;
-      const rowBg=isAvail?'transparent':'rgba(224,96,96,0.08)';
-      const statusBtn=isAvail
-        ? `<button onclick="toggleStockStatus('${esc(item.code)}')" style="background:rgba(42,157,96,0.18);border:1px solid rgba(42,157,96,0.5);color:#4ADF90;border-radius:5px;padding:5px 8px;font-family:'Jost',sans-serif;font-size:9px;font-weight:700;letter-spacing:.5px;cursor:pointer;white-space:nowrap">AVAILABLE</button>`
-        : `<button onclick="toggleStockStatus('${esc(item.code)}')" style="background:rgba(224,96,96,0.2);border:1px solid rgba(224,96,96,0.5);color:#FF9B8F;border-radius:5px;padding:5px 8px;font-family:'Jost',sans-serif;font-size:9px;font-weight:700;letter-spacing:.5px;cursor:pointer;white-space:nowrap">NOT AVAILABLE</button>`;
-      return `<tr style="background:${rowBg};border-bottom:1px solid rgba(255,255,255,0.05)">
-        <td style="padding:8px;text-align:center;font-family:'Jost',sans-serif;font-size:12px;color:var(--muted2)">${r.sr}</td>
-        <td style="padding:8px;font-family:'Cinzel',serif;font-size:11px;font-weight:600;color:var(--gold-l);white-space:nowrap">${esc(item.code)}</td>
-        <td style="padding:8px;text-align:center;font-family:'Jost',sans-serif;font-size:12px;font-weight:600;color:#D8E4EC">${item.qty}${r.lines>1?'<div style="font-size:8.5px;font-weight:600;color:var(--gold);margin-top:1px;white-space:nowrap">'+r.lines+' lines clubbed</div>':''}</td>
-        <td style="padding:8px;text-align:center">${statusBtn}${overridden?'<div style="font-size:8px;color:var(--muted);margin-top:2px;font-style:italic">manual</div>':''}</td>
-        <td style="padding:6px;text-align:center">${img}</td>
-        <td style="padding:8px;font-family:'Jost',sans-serif;font-size:11px;color:#C0D4E4">${esc(item.desc||item.code)}</td>
-        <td style="padding:8px;text-align:center;font-family:'Jost',sans-serif;font-size:12px;font-weight:600;color:${stColor}">${stDisp}</td>
-      </tr>`;
-    }).join('');
+    tb.innerHTML = rows.map(r=>'<tr class="'+(r.status==='AVAILABLE'?'':'sk-na')+'" data-code="'+esc(r.item.code)+'">'
+      + C.map(c=>'<td class="'+(c.td||'')+'">'+c.v(r)+'</td>').join('') + '</tr>').join('');
   }
+  if(keepCode){
+    const el=tb.querySelector('input.rd-in[data-code="'+CSS.escape(keepCode)+'"]');
+    if(el){ el.focus(); try{ el.setSelectionRange(caret,caret); }catch(e){} }
+  }
+  stockFoot(rows, C);
+  if(!_bcAsked){ _bcAsked=true; loadBrandColour().then(()=>{ if($('screen-stock').classList.contains('active')) renderStock(); }); }
 
   const pct = G.length ? Math.round((avail/G.length)*100) : 0;
   const pctColor = pct>=80 ? '#4ADF90' : (pct>=50 ? '#E8D08A' : '#FF9B8F');
@@ -2608,6 +2642,111 @@ function renderStock(){
     html += `<br><span style="color:var(--gold-l);font-weight:700;font-size:11px">Showing ${rows.length} ${f==='AVAILABLE'?'available':'not-available'} item${rows.length!==1?'s':''} · PDF export will match this filter</span>`;
   }
   sum.innerHTML = html;
+}
+
+/* ── the stock app's columns on screen ── */
+let _bcAsked=false;                                    // BRAND+COLOUR tab fetched once per session for the screen
+function stockRowData(g){
+  const code=g.item.code, p=PMAP[code]||g.item, ex=stockEx(code), bc=brandColourOf(p);
+  const st=getStock(code), pend=_exNum(ex.pending);
+  const rd=(S.rdms && S.rdms[code]!=null) ? S.rdms[code] : null;
+  const sdp=Number(p.sdp_net)||0;
+  return {brand:bc.brand, colour:bc.colour, stock:st, display:_exNum(ex.display), pending:pend, net:netStockOf(code),
+          mvp:_exNum(ex.mvp), msl:(ex.msl!=null && ex.msl!=='') ? String(ex.msl) : null, sdp:sdp, rdms:rd,
+          val:(rd && sdp) ? rd*sdp*(1-(Number(S.rdmsDisc)||0)/100) : null};
+}
+function _rs2(n){ const v=Number(n)||0; return (v<0?'−':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function _nz(n){ return (n===null || n===undefined || isNaN(n)) ? '<span style="color:var(--muted)">0</span>' : fmtN(n); }
+function rdmsDiscTxt(){ const d=Number(S.rdmsDisc)||0; return '(SDP NET − '+(Math.round(d*100)/100)+'%)'; }
+/* same columns, same order as the ORDER STATUS sheet of the stock app; DISPLAY … MSL
+   show when the GBW STOCK tab carries them (exactly as in the Excel) */
+function stockCols(G){
+  const D=G.map(stockRowData); G.forEach((g,i)=>{ g.d=D[i]; });
+  const has=k=>D.some(d=>d[k]!==null && d[k]!==undefined && !(typeof d[k]==='number' && isNaN(d[k])));
+  const C=[
+    {k:'sr', h:'SR#', cls:'sk-s1', td:'sk-s1 sk-m', v:r=>r.sr},
+    {k:'code', h:'CODE', cls:'sk-s2', td:'sk-s2 sk-code', v:r=>esc(r.item.code)},
+    {k:'rdms', h:'RDMS ORDER<small>qty</small>', cls:'sk-rd', td:'sk-rdc', v:r=>'<input class="rd-in" type="number" inputmode="numeric" min="0" step="1" data-code="'+esc(r.item.code)+'" value="'+(r.d.rdms!=null?r.d.rdms:'')+'" onwheel="this.blur()" aria-label="RDMS order qty for '+esc(r.item.code)+'">'},
+    {k:'qty', h:'ORDER QTY', v:r=>'<b style="font-size:12.5px">'+r.item.qty+'</b>'+(r.lines>1?'<div style="font-size:8.5px;font-weight:600;color:var(--gold);margin-top:1px;white-space:nowrap">'+r.lines+' lines clubbed</div>':'')},
+    {k:'status', h:'STATUS', v:r=>{
+      const ok=r.status==='AVAILABLE', code=esc(r.item.code).replace(/'/g,"\\'");
+      return '<button onclick="toggleStockStatus(\''+code+'\')" style="background:'+(ok?'rgba(42,157,96,0.18)':'rgba(224,96,96,0.2)')+';border:1px solid '+(ok?'rgba(42,157,96,0.5)':'rgba(224,96,96,0.5)')+';color:'+(ok?'#4ADF90':'#FF9B8F')+';border-radius:5px;padding:5px 8px;font-family:\'Jost\',sans-serif;font-size:9px;font-weight:700;letter-spacing:.5px;cursor:pointer;white-space:nowrap">'+(ok?'AVAILABLE':'NOT AVAILABLE')+'</button>'
+        + (S.stockOverrides[r.item.code]?'<div style="font-size:8px;color:var(--muted);margin-top:2px;font-style:italic">manual</div>':''); }},
+    {k:'img', h:'IMAGE', v:r=>{ const url=IMAGE_MAP[r.item.code]||'';
+      return url ? '<div style="width:40px;height:40px;background:#fff;border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="'+url+'" onerror="this.parentNode.innerHTML=\'\'" style="width:40px;height:40px;object-fit:contain"/></div>'
+                 : '<div style="width:40px;height:40px;background:var(--ink4);border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--muted)">IMG</div>'; }},
+    {k:'name', h:'ITEM NAME', td:'sk-name', v:r=>esc(r.item.desc||r.item.code)},
+    {k:'brand', h:'BRAND', td:'sk-k', v:r=>esc(r.d.brand||'')},
+    {k:'colour', h:'COLOUR', td:'sk-k', v:r=>esc(r.d.colour||'')},
+    {k:'stock', h:'GBW STOCK', v:r=>{ const st=r.d.stock; return '<b style="font-size:12.5px;color:'+(st>0?'#4ADF90':'#FF9B8F')+'">'+(st===null?'0':fmtN(st))+'</b>'; }},
+    {k:'display', h:'DISPLAY', opt:has('display'), td:'sk-m', v:r=>_nz(r.d.display)},
+    {k:'pending', h:'PENDING<br>ORDERS', opt:has('pending'), td:'sk-m', v:r=>_nz(r.d.pending)},
+    {k:'net', h:'NET STOCK', opt:has('net'), v:r=>{ const n=r.d.net; return (n===null)?_nz(null):'<b style="color:'+(n>0?'#C8F0D8':'#FF9B8F')+'">'+fmtN(n)+'</b>'; }},
+    {k:'mvp', h:'MVP<br>PENDING', opt:has('mvp'), td:'sk-m', v:r=>_nz(r.d.mvp)},
+    {k:'msl', h:'MSL', opt:has('msl'), v:r=>{ const m=r.d.msl; return m===null?'':'<b style="font-size:10px;color:'+(/^OK$/i.test(m)?'#4ADF90':'#FF9B8F')+'">'+esc(m)+'</b>'; }},
+    {k:'sdp', h:'SDP NET', cls:'sk-br', td:'sk-m', v:r=>r.d.sdp?_rs2(r.d.sdp):''},
+    {k:'val', h:'RDMS VALUE<small>'+rdmsDiscTxt()+'</small>', cls:'sk-br', td:'sk-val', v:r=>r.d.val!==null?_rs2(r.d.val):''}
+  ];
+  return C.filter(c=>c.opt===undefined || c.opt);
+}
+function stockFoot(rows, C){
+  const tf=$('stock-tfoot'); if(!tf) return;
+  if(!rows.length){ tf.innerHTML=''; return; }
+  let rd=0, qty=0, val=0;
+  rows.forEach(r=>{ const d=stockRowData(r); r.d=d; rd+=d.rdms||0; qty+=r.item.qty; val+=d.val||0; });
+  tf.innerHTML='<tr>'+C.map(c=>{
+    if(c.k==='sr') return '<td class="sk-s1"></td>';
+    if(c.k==='code') return '<td class="sk-s2 sk-tl">TOTAL</td>';
+    if(c.k==='rdms') return '<td class="sk-gold" id="sk-rd-tot">'+fmtN(rd)+'</td>';
+    if(c.k==='qty') return '<td style="font-size:12.5px">'+fmtN(qty)+'</td>';
+    if(c.k==='status') return '<td style="font-size:10px;color:var(--muted2);font-weight:700">'+rows.length+' line'+(rows.length===1?'':'s')+' shown</td>';
+    if(c.k==='val') return '<td class="sk-gold" id="sk-val-tot">'+_rs2(val)+'<small>'+rdmsDiscTxt()+'</small></td>';
+    return '<td></td>';
+  }).join('')+'</tr>';
+}
+/* typing an RDMS ORDER updates that line's value and the totals — no re-render, the box keeps focus */
+function onRdmsInput(el){
+  const code=el.dataset.code; let v=String(el.value).trim();
+  if(v===''){ delete S.rdms[code]; }
+  else{ let n=Math.floor(Math.abs(Number(v))); if(isNaN(n)) n=0; S.rdms[code]=n; if(String(n)!==v) el.value=n; }
+  const G=stockGroups(), f=S.stockFilter||'ALL', rows=G.filter(g=>f==='ALL'||g.status===f);
+  const C=stockCols(G), vi=C.findIndex(c=>c.k==='val');
+  const tr=el.closest('tr'), g=rows.find(x=>x.item.code===code);
+  if(tr && g && vi>=0) tr.children[vi].innerHTML=C[vi].v(g);
+  stockFoot(rows, C);
+}
+function rdmsKey(e){
+  const el=e.target; if(!el.classList || !el.classList.contains('rd-in')) return;
+  let d=0;
+  if(e.key==='Enter' || e.key==='ArrowDown') d=1; else if(e.key==='ArrowUp') d=-1; else return;
+  e.preventDefault();
+  const all=[...document.querySelectorAll('#stock-tbody input.rd-in')], i=all.indexOf(el), nx=all[i+d];
+  if(nx){ nx.focus(); nx.select(); } else el.blur();
+}
+function wireRdms(){
+  const tb=$('stock-tbody'); if(!tb || tb._rdW) return; tb._rdW=true;
+  tb.addEventListener('input',e=>{ if(e.target.classList && e.target.classList.contains('rd-in')) onRdmsInput(e.target); });
+  tb.addEventListener('keydown',rdmsKey);
+  tb.addEventListener('focusin',e=>{ if(e.target.classList && e.target.classList.contains('rd-in')) { const t=e.target; setTimeout(()=>{ if(document.activeElement===t){ try{ t.select(); }catch(_){} } },0); } });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wireRdms); else wireRdms();
+function setRdmsDisc(v){
+  let n=Number(String(v).replace('%','').trim()); if(isNaN(n) || n<0) n=0; if(n>100) n=100;
+  S.rdmsDisc=n; renderStock();
+}
+function setStockJudge(m){ S.stockJudge=m; renderStock(); }
+function renderStockCtl(){
+  const el=$('stock-ctl'); if(!el) return;
+  const net=hasNetStock(), j=stockJudgeOn();
+  const dActive=document.activeElement && document.activeElement.id==='rdms-disc';
+  if(!dActive){
+    el.innerHTML='<div class="sk-box">RDMS discount on SDP NET <input id="rdms-disc" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="'+(Number(S.rdmsDisc)||0)+'" onchange="setRdmsDisc(this.value)" onkeydown="if(event.key===\'Enter\')this.blur()"> %</div>'
+      + (net ? '<div class="sk-box">Status display <button class="'+(j==='URGENT'?'on':'')+'" onclick="setStockJudge(\'URGENT\')">URGENT</button><button class="'+(j==='ACTUAL'?'on':'')+'" onclick="setStockJudge(\'ACTUAL\')">ACTUAL</button></div>' : '');
+  }
+  const h=$('stock-hint');
+  if(h) h.innerHTML = j==='ACTUAL'
+    ? 'ACTUAL: status is auto-judged on <b style="color:var(--gold-l)">Net Stock</b> vs <b style="color:var(--gold-l)">Order Qty</b>. Tap any status to override it manually. Type RDMS ORDER qty in the yellow boxes — Enter moves down.'
+    : (net ? 'URGENT: status' : 'Status')+' is auto-judged on <b style="color:var(--gold-l)">GBW Stock</b> vs <b style="color:var(--gold-l)">Order Qty</b>. Tap any status to override it manually. Type RDMS ORDER qty in the yellow boxes — Enter moves down.';
 }
 
 // Export the availability report as a clean PDF — mirrors the attached layout (no GBW-stock column shown).
@@ -3004,7 +3143,7 @@ function delItemAt(idx){
 function setQty(code,n){ setQtyAt(S.items.findIndex(i=>i.code===code), n); }
 function delItem(code){ delItemAt(S.items.findIndex(i=>i.code===code)); }
 function beginInsert(code,pos){ beginInsertAt(S.items.findIndex(i=>i.code===code), pos); }
-function clearAll(){S.items=[];S.bathrooms=[];ACTIVE_BATH=null;COLLAPSED.clear();S.stockOverrides={};S.stockFilter='ALL';resetCharges();cancelInsert();showBathroomModeBar();refreshAll();if(_boxOpen('bw-box')) renderBrandBox();if(_boxOpen('chg-box')) toggleChargeBox(false);}
+function clearAll(){S.items=[];S.bathrooms=[];ACTIVE_BATH=null;COLLAPSED.clear();S.stockOverrides={};S.stockFilter='ALL';S.rdms={};resetCharges();cancelInsert();showBathroomModeBar();refreshAll();if(_boxOpen('bw-box')) renderBrandBox();if(_boxOpen('chg-box')) toggleChargeBox(false);}
 $('f-disc').addEventListener('input',function(){S.disc=parseFloat(this.value)||0; NET_SET=0; setDiscNote(); refreshAll(); if(_netOpen()) renderNetOpts(); if(_boxOpen('bw-box')) renderBrandBox(); _rerenderPreviewIfOpen();});
 
 /* The % can carry many decimals (it is worked out from a net amount); the box
@@ -5138,13 +5277,14 @@ function openImgZoom(code, src, gi){
       if(e.target.closest('.iz-next')){ e.stopPropagation(); zvGo(1); return; }
       const up=e.target.closest('[data-zup]');
       if(up){ e.stopPropagation(); closeImgZoom(); openImgUpload(up.getAttribute('data-zup')); return; }
-      if(e.target.closest('.iz-x') || !e.target.closest('.iz-card')) closeImgZoom();
+      if(e.target.closest('.iz-x') || e.target.closest('.iz-close') || !e.target.closest('.iz-card')) closeImgZoom();
     });
     let tx=null, ty=null;
     z.addEventListener('touchstart', e=>{ const t=e.touches[0]; tx=t.clientX; ty=t.clientY; }, {passive:true});
     z.addEventListener('touchend', e=>{
       if(tx===null) return; const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty; tx=null;
       if(Math.abs(dx)>50 && Math.abs(dx)>1.4*Math.abs(dy)) zvGo(dx<0?1:-1);
+      else if(dy>90 && dy>1.4*Math.abs(dx)) closeImgZoom();          // swipe down closes
     }, {passive:true});
     document.addEventListener('keydown', e=>{
       if(z.style.display!=='flex') return;
@@ -5153,11 +5293,17 @@ function openImgZoom(code, src, gi){
       else if(e.key==='ArrowLeft'){ e.preventDefault(); zvGo(-1); }
     });
     document.body.appendChild(z);
+    /* phone Back button / back gesture closes the picture instead of leaving the app */
+    window.addEventListener('popstate', ()=>{ if(ZV.hist){ ZV.hist=false; closeImgZoom(true); } });
   }
   zvRender();
   z.style.display='flex';
+  if(!ZV.hist){ try{ history.pushState({izoom:1}, ''); ZV.hist=true; }catch(e){} }
 }
-function closeImgZoom(){ const z=$('img-zoom'); if(z) z.style.display='none'; }
+function closeImgZoom(fromBack){
+  const z=$('img-zoom'); if(z) z.style.display='none';
+  if(ZV.hist && !fromBack){ ZV.hist=false; try{ history.back(); }catch(e){} }
+}
 function zvGo(d){
   const n=ZV.list.length; if(n<2) return;
   ZV.i=(ZV.i+d+n)%n;                              // wraps round: after the last line comes the first
@@ -5171,6 +5317,7 @@ function zvRender(){
     ? '<img class="iz-img" src="'+esc(url)+'" alt="'+code+'">'
     : '<div class="iz-none"><span>No picture for this product</span></div>';
   z.innerHTML=
+    '<span class="iz-hint">Swipe ↓ or tap here to close</span><button class="iz-close" aria-label="Close"><b>✕</b>CLOSE</button>'+
     (n>1?'<button class="iz-nav iz-prev" title="Previous product (←)" aria-label="Previous product">‹</button>':'')+
     '<div class="iz-card">'+
       '<button class="iz-x" title="Close (Esc)" aria-label="Close">✕</button>'+
@@ -5267,7 +5414,7 @@ function stockExportRows(){
     const ex=(typeof STOCK_EXTRA!=='undefined' && STOCK_EXTRA[code]) || {};
     const bc=brandColourOf(p);
     return {code:code, qty:r.qty, status:status, desc:p.desc||'', brand:bc.brand, brandName:bc.name, colour:bc.colour,
-            stock:getStock(code), ex:ex, sdp:Number(p.sdp_net)||0};
+            stock:getStock(code), ex:ex, sdp:Number(p.sdp_net)||0, rdms:(S.rdms && S.rdms[code]!=null) ? S.rdms[code] : null};
   }).filter(r=>f==='ALL' || r.status===f);
 }
 
@@ -5331,8 +5478,10 @@ function buildStockWorkbook(EJ, rows){
   const nC=C.length, first=2, last=rows.length+1, totR=last+1, discR=totR+1;
   const DISC='$'+L.sdp+'$'+discR;
   const sumVal='SUBTOTAL(109,'+L.val+first+':'+L.val+last+')';
+  const rdTot=rows.reduce((a,r)=>a+(r.rdms||0),0), valTot=rows.reduce((a,r)=>a+((r.rdms && r.sdp) ? r.rdms*r.sdp*(1-(Number(S.rdmsDisc)||0)/100) : 0),0);
   const discTxt='"(SDP NET − "&ROUND('+DISC+'*100,2)&"%"&")"';
-  const disc=0.04;
+  const disc=(Number(S.rdmsDisc)||0)/100;
+  const discPct=Math.round(disc*10000)/100;
 
   const ws=wb.addWorksheet('ORDER STATUS', {
     views:[{state:'frozen', xSplit:3, ySplit:1, showGridLines:false, zoomScale:100}],
@@ -5346,7 +5495,7 @@ function buildStockWorkbook(EJ, rows){
   C.forEach((c,i)=>{
     const cell=hr.getCell(i+1);
     if(c.k==='rdms') cell.value='RDMS ORDER\nQTY';            // quantity only — the ₹ total sits in TOTAL (column B)
-    else if(c.k==='val') cell.value={formula:'"RDMS VALUE"&CHAR(10)&'+discTxt, result:'RDMS VALUE\n(SDP NET − 4%)'};
+    else if(c.k==='val') cell.value={formula:'"RDMS VALUE"&CHAR(10)&'+discTxt, result:'RDMS VALUE\n(SDP NET − '+discPct+'%)'};
     else cell.value=c.h;
     const brown=(c.k==='sdp'||c.k==='val'), rd=(c.k==='rdms');
     cell.font=font({b:true, s:rd?10:9, c:'FFFFFF'});
@@ -5365,13 +5514,13 @@ function buildStockWorkbook(EJ, rows){
     const st=r.stock, ex=r.ex;
     const pend=ex.pending!=null && ex.pending!=='' ? Number(ex.pending) : null;
     const net = ex.net!=null && ex.net!=='' ? Number(ex.net) : (pend!=null && st!=null ? st-pend : null);
-    const V={sr:k+1, code:r.code, rdms:null, qty:r.qty, status:r.status, name:r.desc, brand:r.brand, colour:r.colour,
+    const V={sr:k+1, code:r.code, rdms:r.rdms, qty:r.qty, status:r.status, name:r.desc, brand:r.brand, colour:r.colour,
              stock:st, display:ex.display!=null&&ex.display!==''?Number(ex.display):null, pending:pend, net:net,
              mvp:ex.mvp!=null&&ex.mvp!==''?Number(ex.mvp):null, msl:ex.msl!=null?String(ex.msl):null, sdp:r.sdp||null};
     C.forEach((c,i)=>{
       const cell=row.getCell(i+1);
       let v=V[c.k];
-      if(c.k==='val') v={formula:'IF(OR('+L.rdms+R+'="",'+L.sdp+R+'=""),"",'+L.rdms+R+'*'+L.sdp+R+'*(1-'+DISC+'))', result:''};
+      if(c.k==='val') v={formula:'IF(OR('+L.rdms+R+'="",'+L.sdp+R+'=""),"",'+L.rdms+R+'*'+L.sdp+R+'*(1-'+DISC+'))', result:(r.rdms && r.sdp) ? r.rdms*r.sdp*(1-disc) : ''};
       if(v!==null && v!==undefined && !(typeof v==='number' && isNaN(v))) cell.value=v;
       cell.alignment={horizontal:c.k==='name'?'left':'center', vertical:'middle'};
       cell.fill=fill(bg);
@@ -5400,11 +5549,11 @@ function buildStockWorkbook(EJ, rows){
   C.forEach((c,i)=>{
     const cell=tr.getCell(i+1);
     /* TOTAL + the RDMS value (SDP NET − discount) right under it, live */
-    if(c.k==='code') cell.value={formula:'"TOTAL"&CHAR(10)&"₹ "&TEXT('+sumVal+',"#,##0.00")&CHAR(10)&'+discTxt, result:'TOTAL\n₹ 0.00\n(SDP NET − 4%)'};
-    if(c.k==='rdms') cell.value={formula:'SUBTOTAL(109,'+L.rdms+first+':'+L.rdms+last+')', result:0};
+    if(c.k==='code') cell.value={formula:'"TOTAL"&CHAR(10)&"₹ "&TEXT('+sumVal+',"#,##0.00")&CHAR(10)&'+discTxt, result:'TOTAL\n₹ '+valTot.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'\n(SDP NET − '+discPct+'%)'};
+    if(c.k==='rdms') cell.value={formula:'SUBTOTAL(109,'+L.rdms+first+':'+L.rdms+last+')', result:rdTot};
     if(c.k==='qty')  cell.value={formula:'SUBTOTAL(109,'+L.qty+first+':'+L.qty+last+')', result:rows.reduce((a,r)=>a+r.qty,0)};
     if(c.k==='status') cell.value={formula:'SUBTOTAL(103,'+L.code+first+':'+L.code+last+')&" lines shown"', result:rows.length+' lines shown'};
-    if(c.k==='val')  cell.value={formula:sumVal, result:0};
+    if(c.k==='val')  cell.value={formula:sumVal, result:valTot};
     const gold=(c.k==='rdms'||c.k==='val');
     cell.font=font({b:true, s:(c.k==='rdms'||c.k==='qty'||c.k==='val')?11:(c.k==='status'?9:10), c:c.k==='rdms'?'1F3A93':'0A443F'});
     cell.fill=fill(gold?'FCEBC0':'E7F0EE');
@@ -5464,8 +5613,8 @@ function buildStockWorkbook(EJ, rows){
       {formula:'COUNTIFS('+rg(L.brand)+',A'+R+','+rg(L.status)+',"AVAILABLE")', result:av},
       {formula:'C'+R+'-E'+R, result:mine.length-av},
       {formula:'IFERROR(E'+R+'/C'+R+',0)', result:mine.length?av/mine.length:0},
-      {formula:'SUMIF('+rg(L.brand)+',A'+R+','+rg(L.rdms)+')', result:0},
-      {formula:'SUMIF('+rg(L.brand)+',A'+R+','+rg(L.val)+')', result:0}
+      {formula:'SUMIF('+rg(L.brand)+',A'+R+','+rg(L.rdms)+')', result:mine.reduce((a,r)=>a+(r.rdms||0),0)},
+      {formula:'SUMIF('+rg(L.brand)+',A'+R+','+rg(L.val)+')', result:mine.reduce((a,r)=>a+((r.rdms && r.sdp) ? r.rdms*r.sdp*(1-disc) : 0),0)}
     ];
     const bg=k%2?'FAF7EF':'FFFFFF';
     const st=[
@@ -8374,6 +8523,9 @@ function pruneStockOverrides(){
   const keep={};
   (S.items||[]).forEach(it=>{ if(S.stockOverrides[it.code]) keep[it.code]=S.stockOverrides[it.code]; });
   S.stockOverrides=keep;
+  const rk={};
+  (S.items||[]).forEach(it=>{ if(S.rdms && S.rdms[it.code]!=null) rk[it.code]=S.rdms[it.code]; });
+  S.rdms=rk;
 }
 
 /* ── loaded-bathrooms panel ── */
@@ -9230,7 +9382,7 @@ async function openSavedQuote(quoteNo, how){
     S.bathrooms=[];
     S.items=byBath['']||[];
   }
-  S.stockOverrides={};
+  S.stockOverrides={}; S.rdms={};
 
   if(head){
     if($('f-name'))  $('f-name').value  = String(head.customer||'').toUpperCase();
