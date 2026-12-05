@@ -2346,7 +2346,7 @@ function fixMojibake(t){
 let ALL=PRODUCTS_RAW.map(r=>({code:r[0],desc:fixMojibake(r[1]),brand:r[2]||'',sdp:r[3]||0,nrp:r[4],mrp:r[5],hsn:r[6]||'',gst:r[7]||0,sdp_net:r[8],nrp_basic:r[9]||0,sdp_basic:r[10]||0}));
 let PMAP={};ALL.forEach(p=>{PMAP[p.code]=p;});
 
-const S={items:[],disc:0,mode:'NRP',brandDisc:{},charges:{cartage:0,install:0,olddue:0,advance:0},stockOverrides:{},stockFilter:'ALL',rdms:{},rdmsDisc:4,stockJudge:'URGENT'};   // brandDisc: BRAND → its own %, charges: rupees added after the products total   // stockOverrides: code → 'AVAILABLE'|'NOT AVAILABLE' (manual override of auto status)
+const S={items:[],disc:0,mode:'NRP',brandDisc:{},charges:{cartage:0,install:0,olddue:0,advance:0},stockOverrides:{},stockFilter:'ALL',rdms:{},rdmsDisc:4,stockJudge:'URGENT',salesOrder:'OFF'};   // brandDisc: BRAND → its own %, charges: rupees added after the products total   // stockOverrides: code → 'AVAILABLE'|'NOT AVAILABLE' (manual override of auto status)
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fmtN=n=>{ const v=Math.round(n||0)||0, t=new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(Math.abs(v)); return v<0 ? '−'+t : t; };   // −1,800 for a returned line
@@ -2537,11 +2537,21 @@ function stockEx(code){
   return e;
 }
 function _exNum(v){ return (v===null || v===undefined || v==='') ? null : Number(v); }
-function netStockOf(code){
-  const ex=stockEx(code), n=_exNum(ex.net), pend=_exNum(ex.pending), st=getStock(code);
-  if(n!==null && !isNaN(n)) return n;
-  return (pend!==null && st!==null) ? st-pend : null;
+/* one line worked out exactly like the stock app's ORDER STATUS logic:
+   F = GBW stock (a missing code is 0) · H = pending orders (Sales Order ON takes this line's qty off them)
+   NET = H<0 ? F : F−H */
+function stockLine(code, qty){
+  const ex=stockEx(code), st=getStock(code), F=(st===null ? 0 : st);
+  const pso=_exNum(ex.pending), n=_exNum(ex.net);
+  let H=null, net=null;
+  if(pso!==null && !isNaN(pso)){
+    H = (S.salesOrder==='ON') ? pso-(Number(qty)||0) : pso;
+    net = (H<0) ? F : F-H;
+  } else if(n!==null && !isNaN(n)) net=n;           // only a NET STOCK column in GBW STOCK
+  return {gbw:F, known:st!==null, display:_exNum(ex.display), pending:H, net:net, mvp:_exNum(ex.mvp),
+          msl:(ex.msl!=null && ex.msl!=='') ? String(ex.msl) : null};
 }
+function netStockOf(code, qty){ return stockLine(code, qty).net; }
 function hasNetStock(){
   if(typeof STOCK_SIDE!=='undefined' && STOCK_SIDE.pending) return true;
   const X=(typeof STOCK_EXTRA!=='undefined') ? STOCK_EXTRA : {};
@@ -2551,7 +2561,7 @@ function hasNetStock(){
 function stockJudgeOn(){ return (S.stockJudge==='ACTUAL' && hasNetStock()) ? 'ACTUAL' : 'URGENT'; }
 function autoStockStatus(item){
   let st=getStock(item.code);
-  if(stockJudgeOn()==='ACTUAL' && st!==null){ const n=netStockOf(item.code); st=(n===null ? st : n); }
+  if(stockJudgeOn()==='ACTUAL' && st!==null){ const n=netStockOf(item.code, item.qty); st=(n===null ? st : n); }
   return (st!==null && st>=item.qty) ? 'AVAILABLE' : 'NOT AVAILABLE';
 }
 function effectiveStockStatus(item){
@@ -2695,12 +2705,11 @@ function syncStockLock(){
 /* ── the stock app's columns on screen ── */
 let _bcAsked=false;                                    // BRAND+COLOUR tab fetched once per session for the screen
 function stockRowData(g){
-  const code=g.item.code, p=PMAP[code]||g.item, ex=stockEx(code), bc=brandColourOf(p);
-  const st=getStock(code), pend=_exNum(ex.pending);
+  const code=g.item.code, p=PMAP[code]||g.item, bc=brandColourOf(p), L=stockLine(code, g.item.qty);
   const rd=(S.rdms && S.rdms[code]!=null) ? S.rdms[code] : null;
   const sdp=Number(p.sdp_net)||0;
-  return {brand:bc.brand, colour:bc.colour, stock:st, display:_exNum(ex.display), pending:pend, net:netStockOf(code),
-          mvp:_exNum(ex.mvp), msl:(ex.msl!=null && ex.msl!=='') ? String(ex.msl) : null, sdp:sdp, rdms:rd,
+  return {brand:bc.brand, colour:bc.colour, stock:L.known?L.gbw:null, display:L.display, pending:L.pending, net:L.net,
+          mvp:L.mvp, msl:L.msl, sdp:sdp, rdms:rd,
           val:(rd && sdp) ? rd*sdp*(1-(Number(S.rdmsDisc)||0)/100) : null};
 }
 function _rs2(n){ const v=Number(n)||0; return (v<0?'−':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
@@ -2728,7 +2737,7 @@ function stockCols(G){
     {k:'colour', h:'COLOUR', td:'sk-k', v:r=>esc(r.d.colour||'')},
     {k:'stock', h:'GBW STOCK', v:r=>{ const st=r.d.stock; return '<b style="font-size:12.5px;color:'+(st>0?'#4ADF90':'#FF9B8F')+'">'+(st===null?'0':fmtN(st))+'</b>'; }},
     {k:'display', h:'DISPLAY', opt:has('display'), td:'sk-m', v:r=>_nz(r.d.display)},
-    {k:'pending', h:'PENDING<br>ORDERS', opt:has('pending'), td:'sk-m', v:r=>_nz(r.d.pending)},
+    {k:'pending', h:'PENDING<br>ORDERS', opt:has('pending'), td:'sk-m', v:r=>{ const h=r.d.pending; return (h!==null && h<0) ? '<b style="color:#FF9B8F">'+fmtN(h)+'</b>' : _nz(h); }},
     {k:'net', h:'NET STOCK', opt:has('net'), v:r=>{ const n=r.d.net; return (n===null)?_nz(null):'<b style="color:'+(n>0?'#C8F0D8':'#FF9B8F')+'">'+fmtN(n)+'</b>'; }},
     {k:'mvp', h:'MVP<br>PENDING', opt:has('mvp'), td:'sk-m', v:r=>_nz(r.d.mvp)},
     {k:'msl', h:'MSL', opt:has('msl'), td:'sk-nw', v:r=>{ const m=r.d.msl; return m===null?'':'<b style="font-size:10px;color:'+(/^OK$/i.test(m)?'#4ADF90':'#FF9B8F')+'">'+esc(m)+'</b>'; }},
@@ -2783,18 +2792,20 @@ function setRdmsDisc(v){
   S.rdmsDisc=n; renderStock();
 }
 function setStockJudge(m){ S.stockJudge=m; renderStock(); }
+function setSalesOrder(m){ S.salesOrder=(m==='ON'?'ON':'OFF'); renderStock(); }
 function renderStockCtl(){
   const el=$('stock-ctl'); if(!el) return;
   const net=hasNetStock(), j=stockJudgeOn();
   const dActive=document.activeElement && document.activeElement.id==='rdms-disc';
   if(!dActive){
     el.innerHTML='<div class="sk-box">RDMS discount on SDP NET <input id="rdms-disc" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="'+(Number(S.rdmsDisc)||0)+'" onchange="setRdmsDisc(this.value)" onkeydown="if(event.key===\'Enter\')this.blur()"> %</div>'
+      + (net ? '<div class="sk-box" title="ON takes this line\'s qty off the pending sales orders before netting stock · OFF nets against the pending orders only">Sales order <button class="'+(S.salesOrder==='ON'?'on':'')+'" onclick="setSalesOrder(\'ON\')">ON</button><button class="'+(S.salesOrder!=='ON'?'on':'')+'" onclick="setSalesOrder(\'OFF\')">OFF</button></div>' : '')
       + (net ? '<div class="sk-box">Status display <button class="'+(j==='URGENT'?'on':'')+'" onclick="setStockJudge(\'URGENT\')">URGENT</button><button class="'+(j==='ACTUAL'?'on':'')+'" onclick="setStockJudge(\'ACTUAL\')">ACTUAL</button></div>' : '');
   }
   const h=$('stock-hint');
   const SD=(typeof STOCK_SIDE!=='undefined') ? STOCK_SIDE : {};
   const src=['pending','mvp','display','msl'].filter(k=>SD[k]).map(k=>({pending:'Pending Sales Order',mvp:'MVP Pending',display:'Display',msl:'MSL'})[k]);
-  const srcTxt=src.length ? '<br><span style="color:#8FA8BC">'+src.join(' · ')+' from the sheet'+(STOCK_SIDE_AT?' · synced '+esc(STOCK_SIDE_AT):'')+' · Net Stock = GBW Stock − Pending Orders</span>' : '';
+  const srcTxt=src.length ? '<br><span style="color:#8FA8BC">'+src.join(' · ')+' from the sheet'+(STOCK_SIDE_AT?' · synced '+esc(STOCK_SIDE_AT):'')+' · Net Stock = GBW Stock − Pending Orders'+(S.salesOrder==='ON'?' (Sales Order ON: each line\'s qty is taken off its pending orders first)':'')+'</span>' : '';
   if(h) h.innerHTML = (j==='ACTUAL'
     ? 'ACTUAL: status is auto-judged on <b style="color:var(--gold-l)">Net Stock</b> vs <b style="color:var(--gold-l)">Order Qty</b>. Tap any status to override it manually. Type RDMS ORDER qty in the yellow boxes — Enter moves down.'
     : (net ? 'URGENT: status' : 'Status')+' is auto-judged on <b style="color:var(--gold-l)">GBW Stock</b> vs <b style="color:var(--gold-l)">Order Qty</b>. Tap any status to override it manually. Type RDMS ORDER qty in the yellow boxes — Enter moves down.') + srcTxt;
@@ -5562,12 +5573,9 @@ function buildStockWorkbook(EJ, rows){
     const R=first+k, row=ws.getRow(R); row.height=20;
     const avail=r.status==='AVAILABLE';
     const bg=!avail ? 'FDF3F1' : (k%2 ? 'FAF7EF' : 'FFFFFF');
-    const st=(r.stock==null ? 0 : r.stock), ex=r.ex;          // a code missing from GBW STOCK has 0 in stock, as the stock app shows it
-    const pend=ex.pending!=null && ex.pending!=='' ? Number(ex.pending) : null;
-    const net = ex.net!=null && ex.net!=='' ? Number(ex.net) : (pend!=null ? st-pend : null);
+    const Ln=stockLine(r.code, r.qty);                       // same numbers as the screen and the stock app
     const V={sr:k+1, code:r.code, rdms:r.rdms, qty:r.qty, status:r.status, name:r.desc, brand:r.brand, colour:r.colour,
-             stock:st, display:ex.display!=null&&ex.display!==''?Number(ex.display):null, pending:pend, net:net,
-             mvp:ex.mvp!=null&&ex.mvp!==''?Number(ex.mvp):null, msl:ex.msl!=null?String(ex.msl):null, sdp:r.sdp||null};
+             stock:Ln.gbw, display:Ln.display, pending:Ln.pending, net:Ln.net, mvp:Ln.mvp, msl:Ln.msl, sdp:r.sdp||null};
     C.forEach((c,i)=>{
       const cell=row.getCell(i+1);
       let v=V[c.k];
@@ -8077,10 +8085,10 @@ function parseStockSide(def, text){
   rows.slice(1).forEach(r=>{
     const code=String(r[ci]||'').trim().toUpperCase(); if(!code) return;
     if(def.k==='msl'){
+      if(code in m) return;                          // first row wins, like VLOOKUP
       let st=qi>=0 ? String(r[qi]||'').trim().toUpperCase() : '';
-      if(!st) st='IN MSL';
-      m[code]=st;
-    } else m[code]=(m[code]||0)+_num(r[qi]);       // the same code twice (two boxes, two orders) adds up
+      m[code]=st || 'OK';                            // listed in MSL with no status → OK (as the stock app)
+    } else if(!(code in m)) m[code]=_num(r[qi]);     // first row wins, like VLOOKUP in the ORDER STATUS sheet
   });
   return m;
 }
