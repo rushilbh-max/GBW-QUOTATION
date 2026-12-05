@@ -950,24 +950,37 @@ textarea.c-inp{resize:none;height:72px}
   @page{counter-increment:page}
 }
 /* ── Stock Availability table: the columns of the stock app ── */
+/* the table scrolls inside its own box — header row fixed on top, TOTAL fixed at the bottom,
+   SR#/CODE fixed on the left, both scroll bars always in view */
+#stock-table-wrap{flex:1 1 0;min-height:340px;flex-direction:column}
+#stock-tscroll{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:auto;scrollbar-color:#C9A84C #141C27}
+#stock-tscroll::-webkit-scrollbar{width:13px;height:13px}
+#stock-tscroll::-webkit-scrollbar-track{background:#141C27}
+#stock-tscroll::-webkit-scrollbar-thumb{background:#8C7535;border-radius:8px;border:3px solid #141C27}
+#stock-tscroll::-webkit-scrollbar-thumb:hover{background:#C9A84C}
+#stock-tscroll::-webkit-scrollbar-corner{background:#141C27}
+.sk-t thead th{position:sticky;top:0;z-index:3}
+.sk-t tfoot td{position:sticky;bottom:0;z-index:3}
+.sk-t thead th.sk-s1,.sk-t thead th.sk-s2,.sk-t tfoot td.sk-s1,.sk-t tfoot td.sk-s2{z-index:5}
 .sk-t{width:100%;border-collapse:separate;border-spacing:0;min-width:1320px;font-family:'Jost',sans-serif}
 .sk-t th{padding:8px 6px;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--gold-l);text-align:center;background:#1A2330;border-bottom:1px solid rgba(201,168,76,0.3);line-height:1.25;white-space:nowrap;vertical-align:middle}
 .sk-t th.sk-rd{background:#3A2A12;color:#F4D48A}
 .sk-t th.sk-br{background:#2E2218;color:#E9B48C}
 .sk-t th small{display:block;font-size:8.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#C9B88A;margin-top:2px}
-.sk-t td{padding:7px 6px;font-size:11.5px;color:#D8E4EC;text-align:center;border-bottom:1px solid rgba(255,255,255,0.06);vertical-align:middle;background:var(--ink2)}
+.sk-t td{padding:4px 6px;font-size:11.5px;color:#D8E4EC;text-align:center;border-bottom:1px solid rgba(255,255,255,0.06);vertical-align:middle;background:var(--ink2)}
 .sk-t tr.sk-na td{background:linear-gradient(rgba(224,96,96,0.09),rgba(224,96,96,0.09)),var(--ink2)}
 .sk-t .sk-s1{position:sticky;left:0;z-index:2;width:38px;min-width:38px;max-width:38px}
 .sk-t .sk-s2{position:sticky;left:38px;z-index:2;box-shadow:inset -1px 0 0 rgba(201,168,76,0.25)}
-.sk-t th.sk-s1,.sk-t th.sk-s2{z-index:3}
+.sk-t th.sk-s1,.sk-t th.sk-s2{z-index:5}
 .sk-t td.sk-code{font-family:'Cinzel',serif;font-size:11px;font-weight:600;color:var(--gold-l);text-align:left;white-space:nowrap}
 .sk-t td.sk-name{text-align:left;font-size:11px;color:#C0D4E4;min-width:200px;max-width:300px;line-height:1.35}
 .sk-t td.sk-m{color:#9FB3C4}
 .sk-t td.sk-k{font-family:Consolas,monospace;font-weight:700;color:#7FD1C3;font-size:11px}
 .sk-t td.sk-rdc{background:linear-gradient(rgba(244,212,138,0.07),rgba(244,212,138,0.07)),var(--ink2)}
-.sk-t input.rd-in{width:62px;padding:6px 4px;text-align:center;background:#FFF6CC;color:#1F3A93;border:1px solid #D9B44A;border-radius:5px;font-family:'Jost',sans-serif;font-size:13px;font-weight:800;-moz-appearance:textfield}
+.sk-t input.rd-in{width:62px;padding:4px 4px;text-align:center;background:#FFF6CC;color:#1F3A93;border:1px solid #D9B44A;border-radius:5px;font-family:'Jost',sans-serif;font-size:13px;font-weight:800;-moz-appearance:textfield}
 .sk-t input.rd-in::-webkit-outer-spin-button,.sk-t input.rd-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sk-t input.rd-in:focus{outline:2px solid var(--gold);outline-offset:1px}
+.sk-t td.sk-nw{white-space:nowrap}
 .sk-t td.sk-val{font-weight:700;color:#F4D48A;white-space:nowrap}
 .sk-t tfoot td{background:#14202B;border-top:2px solid rgba(201,168,76,0.45);border-bottom:none;font-weight:800;color:#F0F4F8;padding:9px 6px}
 .sk-t tfoot td.sk-tl{color:var(--gold-l);font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;text-align:left}
@@ -2040,8 +2053,8 @@ Guest Bath, AQT-CHR-3057, 2"></textarea>
     </div>
 
     <!-- Availability table -->
-    <div id="stock-table-wrap" style="display:none;flex-shrink:0;background:var(--ink2);border:1px solid rgba(201,168,76,0.18);border-radius:10px;overflow:hidden">
-      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+    <div id="stock-table-wrap" style="display:none;background:var(--ink2);border:1px solid rgba(201,168,76,0.18);border-radius:10px;overflow:hidden">
+      <div id="stock-tscroll">
         <table id="stock-table" class="sk-t">
           <thead id="stock-thead"></thead>
           <tbody id="stock-tbody"></tbody>
@@ -2514,7 +2527,13 @@ function goPreview(){ dropBlankRows(); dropEmptyBathrooms(); renderPreview(); sh
 // ── STOCK AVAILABILITY ──────────────────────────────────────────────
 // Auto status: AVAILABLE when GBW stock is known AND >= order qty; otherwise NOT AVAILABLE.
 /* the stock app's two ways of judging: URGENT on GBW stock, ACTUAL on net stock */
-function stockEx(code){ return (typeof STOCK_EXTRA!=='undefined' && STOCK_EXTRA[code]) || {}; }
+function stockEx(code){
+  const e=Object.assign({}, (typeof STOCK_EXTRA!=='undefined' && STOCK_EXTRA[code]) || {});
+  const SD=(typeof STOCK_SIDE!=='undefined') ? STOCK_SIDE : {};
+  ['pending','mvp','display'].forEach(k=>{ if(SD[k]) e[k]= SD[k][code]!=null ? SD[k][code] : 0; });
+  if(SD.msl) e.msl = SD.msl[code]!=null ? SD.msl[code] : 'NOT IN MSL';
+  return e;
+}
 function _exNum(v){ return (v===null || v===undefined || v==='') ? null : Number(v); }
 function netStockOf(code){
   const ex=stockEx(code), n=_exNum(ex.net), pend=_exNum(ex.pending), st=getStock(code);
@@ -2522,6 +2541,7 @@ function netStockOf(code){
   return (pend!==null && st!==null) ? st-pend : null;
 }
 function hasNetStock(){
+  if(typeof STOCK_SIDE!=='undefined' && STOCK_SIDE.pending) return true;
   const X=(typeof STOCK_EXTRA!=='undefined') ? STOCK_EXTRA : {};
   for(const k in X){ const e=X[k]; if(e && ((e.net!=null && e.net!=='') || (e.pending!=null && e.pending!==''))) return true; }
   return false;
@@ -2595,7 +2615,7 @@ function renderStock(){
     renderStockChips(0,0,0);
     return;
   }
-  empty.style.display='none'; wrap.style.display='block';
+  empty.style.display='none'; wrap.style.display='flex';
 
   // Counts are ALWAYS taken over the full list, so the summary and the chip
   // badges never lie just because a filter is on.
@@ -2673,8 +2693,8 @@ function stockCols(G){
       return '<button onclick="toggleStockStatus(\''+code+'\')" style="background:'+(ok?'rgba(42,157,96,0.18)':'rgba(224,96,96,0.2)')+';border:1px solid '+(ok?'rgba(42,157,96,0.5)':'rgba(224,96,96,0.5)')+';color:'+(ok?'#4ADF90':'#FF9B8F')+';border-radius:5px;padding:5px 8px;font-family:\'Jost\',sans-serif;font-size:9px;font-weight:700;letter-spacing:.5px;cursor:pointer;white-space:nowrap">'+(ok?'AVAILABLE':'NOT AVAILABLE')+'</button>'
         + (S.stockOverrides[r.item.code]?'<div style="font-size:8px;color:var(--muted);margin-top:2px;font-style:italic">manual</div>':''); }},
     {k:'img', h:'IMAGE', v:r=>{ const url=IMAGE_MAP[r.item.code]||'';
-      return url ? '<div style="width:40px;height:40px;background:#fff;border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="'+url+'" onerror="this.parentNode.innerHTML=\'\'" style="width:40px;height:40px;object-fit:contain"/></div>'
-                 : '<div style="width:40px;height:40px;background:var(--ink4);border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--muted)">IMG</div>'; }},
+      return url ? '<div style="width:34px;height:34px;background:#fff;border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="'+url+'" onerror="this.parentNode.innerHTML=\'\'" style="width:34px;height:34px;object-fit:contain"/></div>'
+                 : '<div style="width:34px;height:34px;background:var(--ink4);border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--muted)">IMG</div>'; }},
     {k:'name', h:'ITEM NAME', td:'sk-name', v:r=>esc(r.item.desc||r.item.code)},
     {k:'brand', h:'BRAND', td:'sk-k', v:r=>esc(r.d.brand||'')},
     {k:'colour', h:'COLOUR', td:'sk-k', v:r=>esc(r.d.colour||'')},
@@ -2683,7 +2703,7 @@ function stockCols(G){
     {k:'pending', h:'PENDING<br>ORDERS', opt:has('pending'), td:'sk-m', v:r=>_nz(r.d.pending)},
     {k:'net', h:'NET STOCK', opt:has('net'), v:r=>{ const n=r.d.net; return (n===null)?_nz(null):'<b style="color:'+(n>0?'#C8F0D8':'#FF9B8F')+'">'+fmtN(n)+'</b>'; }},
     {k:'mvp', h:'MVP<br>PENDING', opt:has('mvp'), td:'sk-m', v:r=>_nz(r.d.mvp)},
-    {k:'msl', h:'MSL', opt:has('msl'), v:r=>{ const m=r.d.msl; return m===null?'':'<b style="font-size:10px;color:'+(/^OK$/i.test(m)?'#4ADF90':'#FF9B8F')+'">'+esc(m)+'</b>'; }},
+    {k:'msl', h:'MSL', opt:has('msl'), td:'sk-nw', v:r=>{ const m=r.d.msl; return m===null?'':'<b style="font-size:10px;color:'+(/^OK$/i.test(m)?'#4ADF90':'#FF9B8F')+'">'+esc(m)+'</b>'; }},
     {k:'sdp', h:'SDP NET', cls:'sk-br', td:'sk-m', v:r=>r.d.sdp?_rs2(r.d.sdp):''},
     {k:'val', h:'RDMS VALUE<small>'+rdmsDiscTxt()+'</small>', cls:'sk-br', td:'sk-val', v:r=>r.d.val!==null?_rs2(r.d.val):''}
   ];
@@ -2744,9 +2764,12 @@ function renderStockCtl(){
       + (net ? '<div class="sk-box">Status display <button class="'+(j==='URGENT'?'on':'')+'" onclick="setStockJudge(\'URGENT\')">URGENT</button><button class="'+(j==='ACTUAL'?'on':'')+'" onclick="setStockJudge(\'ACTUAL\')">ACTUAL</button></div>' : '');
   }
   const h=$('stock-hint');
-  if(h) h.innerHTML = j==='ACTUAL'
+  const SD=(typeof STOCK_SIDE!=='undefined') ? STOCK_SIDE : {};
+  const src=['pending','mvp','display','msl'].filter(k=>SD[k]).map(k=>({pending:'Pending Sales Order',mvp:'MVP Pending',display:'Display',msl:'MSL'})[k]);
+  const srcTxt=src.length ? '<br><span style="color:#8FA8BC">'+src.join(' · ')+' from the sheet'+(STOCK_SIDE_AT?' · synced '+esc(STOCK_SIDE_AT):'')+' · Net Stock = GBW Stock − Pending Orders</span>' : '';
+  if(h) h.innerHTML = (j==='ACTUAL'
     ? 'ACTUAL: status is auto-judged on <b style="color:var(--gold-l)">Net Stock</b> vs <b style="color:var(--gold-l)">Order Qty</b>. Tap any status to override it manually. Type RDMS ORDER qty in the yellow boxes — Enter moves down.'
-    : (net ? 'URGENT: status' : 'Status')+' is auto-judged on <b style="color:var(--gold-l)">GBW Stock</b> vs <b style="color:var(--gold-l)">Order Qty</b>. Tap any status to override it manually. Type RDMS ORDER qty in the yellow boxes — Enter moves down.';
+    : (net ? 'URGENT: status' : 'Status')+' is auto-judged on <b style="color:var(--gold-l)">GBW Stock</b> vs <b style="color:var(--gold-l)">Order Qty</b>. Tap any status to override it manually. Type RDMS ORDER qty in the yellow boxes — Enter moves down.') + srcTxt;
 }
 
 // Export the availability report as a clean PDF — mirrors the attached layout (no GBW-stock column shown).
@@ -5411,7 +5434,7 @@ function stockExportRows(){
   return order.map(code=>{
     const r=by[code], p=PMAP[code]||r.item;
     const status=S.stockOverrides[code] || autoStockStatus({code:code, qty:r.qty});
-    const ex=(typeof STOCK_EXTRA!=='undefined' && STOCK_EXTRA[code]) || {};
+    const ex=stockEx(code);
     const bc=brandColourOf(p);
     return {code:code, qty:r.qty, status:status, desc:p.desc||'', brand:bc.brand, brandName:bc.name, colour:bc.colour,
             stock:getStock(code), ex:ex, sdp:Number(p.sdp_net)||0, rdms:(S.rdms && S.rdms[code]!=null) ? S.rdms[code] : null};
@@ -5511,9 +5534,9 @@ function buildStockWorkbook(EJ, rows){
     const R=first+k, row=ws.getRow(R); row.height=20;
     const avail=r.status==='AVAILABLE';
     const bg=!avail ? 'FDF3F1' : (k%2 ? 'FAF7EF' : 'FFFFFF');
-    const st=r.stock, ex=r.ex;
+    const st=(r.stock==null ? 0 : r.stock), ex=r.ex;          // a code missing from GBW STOCK has 0 in stock, as the stock app shows it
     const pend=ex.pending!=null && ex.pending!=='' ? Number(ex.pending) : null;
-    const net = ex.net!=null && ex.net!=='' ? Number(ex.net) : (pend!=null && st!=null ? st-pend : null);
+    const net = ex.net!=null && ex.net!=='' ? Number(ex.net) : (pend!=null ? st-pend : null);
     const V={sr:k+1, code:r.code, rdms:r.rdms, qty:r.qty, status:r.status, name:r.desc, brand:r.brand, colour:r.colour,
              stock:st, display:ex.display!=null&&ex.display!==''?Number(ex.display):null, pending:pend, net:net,
              mvp:ex.mvp!=null&&ex.mvp!==''?Number(ex.mvp):null, msl:ex.msl!=null?String(ex.msl):null, sdp:r.sdp||null};
@@ -8001,6 +8024,58 @@ function buildProductsFromRows(rows){
 
 /* extra stock columns, when the GBW STOCK tab has them (used by the Stock Excel) */
 let STOCK_EXTRA={};
+
+/* ── the stock app's own tabs: PENDING SALES ORDER · MVP PENDING · DISPLAY · MSL ──
+   Fetched next to GBW STOCK on every live sync, kept for offline use. A code
+   that is not in a tab counts as 0 (and "NOT IN MSL"), exactly as the stock
+   app shows it. Google hands back the FIRST tab for a missing tab name, so
+   each tab is only taken when its own headers are there. */
+const STOCK_SIDE_KEY='gbw_stock_side_v1';
+const STOCK_SIDE_TABS=[
+  {k:'pending', tab:'PENDING SALES ORDER', qty:h=>_col(h,['pendingqty','pending']), ok:h=>h.some(x=>x.indexOf('pending')>=0)},
+  {k:'mvp',     tab:'MVP PENDING',         qty:h=>{ const i=h.indexOf('qty'); return i>=0 ? i : _col(h,['mvp','pending']); }, ok:h=>h.indexOf('stockqty')<0 && (h.indexOf('qty')>=0 || h.some(x=>x.indexOf('mvp')>=0))},
+  {k:'display', tab:'DISPLAY',             qty:h=>{ const i=h.indexOf('qty'); return i>=0 ? i : _col(h,['displayqty','display']); }, ok:h=>h.indexOf('stockqty')<0 && (h.indexOf('qty')>=0 || h.some(x=>x.indexOf('display')>=0))},
+  {k:'msl',     tab:'MSL',                 qty:h=>_col(h,['status']), ok:h=>h.indexOf('status')>=0 || h.some(x=>x.indexOf('msl')>=0)}
+];
+let STOCK_SIDE={}, STOCK_SIDE_AT='';                    // k → {code → qty | status text}
+try{ const c=JSON.parse(localStorage.getItem(STOCK_SIDE_KEY)||'null'); if(c && c.d){ STOCK_SIDE=c.d; STOCK_SIDE_AT=c.at||''; } }catch(e){}
+function parseStockSide(def, text){
+  const rows=parseCSV(text).filter(r=>r.some(c=>String(c).trim()!==''));
+  if(!rows.length) return null;
+  const h=rows[0].map(_norm), ci=_col(h,['itemcode','productcode','code']);
+  if(ci<0 || !def.ok(h)) return null;              // not this tab (Google's first-tab fallback)
+  const qi=def.qty(h); if(qi<0 && def.k!=='msl') return null;
+  const m={};
+  rows.slice(1).forEach(r=>{
+    const code=String(r[ci]||'').trim().toUpperCase(); if(!code) return;
+    if(def.k==='msl'){
+      let st=qi>=0 ? String(r[qi]||'').trim().toUpperCase() : '';
+      if(!st) st='IN MSL';
+      m[code]=st;
+    } else m[code]=(m[code]||0)+_num(r[qi]);       // the same code twice (two boxes, two orders) adds up
+  });
+  return m;
+}
+let _sideBusy=false;
+async function syncStockSideTabs(){
+  if(_sideBusy) return; _sideBusy=true;
+  try{
+    const res=await Promise.allSettled(STOCK_SIDE_TABS.map(d=>fetchSheetText(d.tab)));
+    let got=0; const nd=Object.assign({}, STOCK_SIDE);
+    res.forEach((r,i)=>{
+      if(r.status!=='fulfilled') return;
+      const m=parseStockSide(STOCK_SIDE_TABS[i], r.value);
+      if(m){ nd[STOCK_SIDE_TABS[i].k]=m; got++; }
+    });
+    if(!got) return;
+    const changed=JSON.stringify(nd)!==JSON.stringify(STOCK_SIDE);
+    STOCK_SIDE=nd; STOCK_SIDE_AT=new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true});
+    try{ localStorage.setItem(STOCK_SIDE_KEY, JSON.stringify({d:STOCK_SIDE, at:STOCK_SIDE_AT})); }catch(e){}
+    if(typeof renderStock==='function' && $('screen-stock') && $('screen-stock').classList.contains('active')){
+      if(changed) renderStock(); else if(typeof renderStockCtl==='function') renderStockCtl();
+    }
+  } finally { _sideBusy=false; }
+}
 function buildStockFromRows(rows){
   const headers = rows[0].map(_norm);
   let ci=_col(headers,['code','itemcode','productcode']);
@@ -8061,6 +8136,7 @@ async function syncFromGoogleSheet(manual){
   if(_syncing) return;
   _syncing=true;
   SYNC.tabs={prod:'busy', img:'busy', stock:'busy'}; SYNC.errs={};
+  syncStockSideTabs();                                // PENDING SALES ORDER · MVP PENDING · DISPLAY · MSL — in parallel, never holds up the catalogue
   setSyncStatus('⏳ Syncing live data from Google Sheet…', null);
 
   const [prodR,imgR,stockR] = await Promise.allSettled([
