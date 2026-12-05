@@ -463,7 +463,7 @@ body[data-strip="preview"] #sum-strip .ss-go{display:none}              /* alrea
 body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none}   /* Save is in the line above */
 @media print{ .ss-host{display:none!important} }
 @media (max-width:560px){ body[data-strip="preview"] #sum-strip .ss-gap{flex:1 1 100%;height:0} }   /* phone: totals on one row, name + Save on the next */
-#sum-strip{display:flex;align-items:center;gap:16px;background:linear-gradient(90deg,rgba(201,168,76,0.10),rgba(201,168,76,0.03));border:1px solid rgba(201,168,76,0.35);border-radius:8px;padding:6px 8px 6px 14px}
+#sum-strip{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(201,168,76,0.10),rgba(201,168,76,0.03));border:1px solid rgba(201,168,76,0.35);border-radius:8px;padding:6px 8px 6px 10px}
 #sum-strip .ss-tot{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
 #sum-strip .ss-l{font-family:'Cinzel',serif;font-size:8.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted2)}
 #sum-strip .ss-v{font-family:'Jost',sans-serif;font-size:14px;font-weight:600;color:#A0C0D0}
@@ -481,7 +481,8 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
 #sum-strip .ss-name input::placeholder{color:var(--muted);font-weight:500;text-transform:none;letter-spacing:.2px}
 #sum-strip .ss-save{background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.75);color:var(--gold-l);border-radius:6px;padding:0 16px;height:36px;font-family:'Jost',sans-serif;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 #sum-strip .ss-save:hover{background:rgba(201,168,76,0.22)}
-#sum-strip .ss-go{height:36px;padding:0 20px}
+#sum-strip .ss-go{height:36px;padding:0 16px;letter-spacing:1.2px}
+#sum-strip .ss-save{padding:0 13px;letter-spacing:1px}
 #sum-strip.empty .ss-v{color:var(--muted)}
 /* tablets: two rows — totals + View on top, name + Save below — instead of running off the edge */
 @media (min-width:561px) and (max-width:900px){
@@ -489,6 +490,7 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
   #sum-strip .ss-go{order:3}
   #sum-strip .ss-name{order:5;flex:1 1 60%}
   #sum-strip .ss-save{order:6}
+  #sum-strip .ss-dup{order:7}
 }
 #tools-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 #tools-line .bb{margin-top:0;flex:1 1 auto}
@@ -624,13 +626,28 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
   #tools-line .bb .bb-btn{padding:6px 9px;letter-spacing:.5px}
   #tools-line .bb .bb-acts{gap:6px}
 }
+/* laptops: bathroom controls + import buttons still on ONE line — a little tighter */
+@media (min-width:1024px) and (max-width:1500px){
+  #tools-line{gap:6px}
+  #tool-row{gap:4px!important}
+  #tool-row button{padding:8px 7px!important;letter-spacing:.2px!important}
+  #tools-line .bb{padding:5px 7px;gap:5px}
+  #tools-line .bb .bb-btn{padding:6px 7px;letter-spacing:.25px}
+  #tools-line .bb .bb-acts{gap:5px}
+  #tools-line .bb .bb-t{font-size:10.5px;letter-spacing:.3px}
+}
+@media (min-width:1024px) and (max-width:1340px){
+  #tool-row .tl-long{display:none}
+}
 @media (max-width:560px){
   #search-zone{padding:8px 10px 6px}
   #sum-strip{gap:6px 10px;padding:5px 6px 6px 10px;flex-wrap:wrap}
   #sum-strip .ss-gap{flex:1}
-  #sum-strip .ss-name{order:5;flex:1 1 60%;min-width:0;height:36px;padding:0 8px}
+  #sum-strip .ss-name{order:5;flex:1 1 42%;min-width:0;height:36px;padding:0 8px}
   #sum-strip .ss-nl{display:none}
   #sum-strip .ss-save{order:6;height:36px;padding:0 12px;font-size:10.5px;letter-spacing:.8px}
+  body #sum-strip .ss-dup{order:7;padding:0 10px;font-size:10.5px;letter-spacing:.6px}
+  body #sum-strip .ss-short{display:inline}
   #sum-strip .ss-tot{flex-direction:column;align-items:flex-start;gap:0}
   #sum-strip .ss-l{font-size:7.5px;letter-spacing:1.1px}
   #sum-strip .ss-v{font-size:12.5px}
@@ -949,6 +966,11 @@ textarea.c-inp{resize:none;height:72px}
   @page{margin:12mm 8mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font-family:'Jost',sans-serif;font-size:8px;color:#888}}
   @page{counter-increment:page}
 }
+/* ── Duplicate a saved quotation — right next to Save in the totals line ── */
+#sum-strip .ss-dup{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:6px;background:linear-gradient(135deg,var(--gold-d),var(--gold));color:var(--ink);border:none;font-family:'Jost',sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px -6px rgba(201,168,76,.7)}
+#sum-strip .ss-dup:hover:not(:disabled){filter:brightness(1.08)}
+#sum-strip .ss-dup:disabled{background:transparent;color:var(--muted2);border:1px dashed rgba(201,168,76,.35);box-shadow:none;cursor:not-allowed;font-weight:700}
+#sum-strip .ss-short{display:none}
 /* ── Stock Availability table: the columns of the stock app ── */
 /* the table scrolls inside its own box — header row fixed on top, TOTAL fixed at the bottom,
    SR#/CODE fixed on the left, both scroll bars always in view */
@@ -1772,6 +1794,7 @@ body.selmode #items-list{padding-bottom:96px}
         <input type="text" id="s-name" placeholder="Customer name" autocomplete="off" spellcheck="false" autocapitalize="characters">
       </label>
       <button class="ss-save js-save" onclick="saveQuoteToCloud()" title="Save this quotation to the sheet">💾 Save<span class="ss-long"> Quotation</span></button>
+      <button id="dup-btn" class="ss-dup" onclick="duplicateQuote()" disabled title="Save the quotation first — then Duplicate makes a new copy to change">⧉ Duplicate</button>
       <button class="ss-go" onclick="goPreview()">View<span class="ss-long"> Quotation</span> →</button>
     </div>
     <div id="search-wrap" style="display:none">
@@ -1783,13 +1806,13 @@ body.selmode #items-list{padding-bottom:96px}
     <div id="bath-bar" class="bb flat"></div>
     <div id="tool-row" style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap">
       <button onclick="openUpload()" style="background:transparent;border:1px solid rgba(201,168,76,0.45);border-radius:5px;padding:8px 16px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase;color:var(--gold);cursor:pointer">
-        ⬆ Upload Code List
+        ⬆ Upload Code<span class="tl-long"> List</span>
       </button>
       <button onclick="openScan()" style="background:transparent;border:1px solid rgba(201,168,76,0.45);border-radius:5px;padding:8px 16px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase;color:var(--gold);cursor:pointer" title="Pick codes and quantities out of a quotation PDF, a photo or a screenshot">
-        📄 Read PDF / Photo
+        📄 <span class="tl-long">Read </span>PDF / Photo
       </button>
       <button onclick="$('bathroom-modal').style.display='flex'" style="background:transparent;border:1px solid rgba(201,168,76,0.45);border-radius:5px;padding:8px 16px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase;color:var(--gold);cursor:pointer">
-        🛁 Bathroom-wise File
+        🛁 Bath<span class="tl-long">room</span>-wise File
       </button>
       <button onclick="openGQ()" title="Add a ready bathroom set from the GQUOTE sheet — it comes in as a new bathroom" style="background:transparent;border:1px solid rgba(201,168,76,0.45);border-radius:5px;padding:8px 16px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase;color:var(--gold);cursor:pointer">
         📋 Bathroom Sets
@@ -2730,7 +2753,7 @@ function stockCols(G){
       return '<button onclick="toggleStockStatus(\''+code+'\')" style="background:'+(ok?'rgba(42,157,96,0.18)':'rgba(224,96,96,0.2)')+';border:1px solid '+(ok?'rgba(42,157,96,0.5)':'rgba(224,96,96,0.5)')+';color:'+(ok?'#4ADF90':'#FF9B8F')+';border-radius:5px;padding:5px 8px;font-family:\'Jost\',sans-serif;font-size:9px;font-weight:700;letter-spacing:.5px;cursor:pointer;white-space:nowrap">'+(ok?'AVAILABLE':'NOT AVAILABLE')+'</button>'
         + (S.stockOverrides[r.item.code]?'<div style="font-size:8px;color:var(--muted);margin-top:2px;font-style:italic">manual</div>':''); }},
     {k:'img', h:'IMAGE', v:r=>{ const url=IMAGE_MAP[r.item.code]||'';
-      return url ? '<div style="width:34px;height:34px;background:#fff;border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="'+url+'" onerror="this.parentNode.innerHTML=\'\'" style="width:34px;height:34px;object-fit:contain"/></div>'
+      return url ? '<div class="sk-img" data-zcode="'+esc(r.item.code)+'" title="Tap to see it big" style="width:34px;height:34px;background:#fff;border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in"><img src="'+url+'" onerror="this.parentNode.innerHTML=\'\'" style="width:34px;height:34px;object-fit:contain"/></div>'
                  : '<div style="width:34px;height:34px;background:var(--ink4);border-radius:3px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--muted)">IMG</div>'; }},
     {k:'name', h:'ITEM NAME', td:'sk-name', v:r=>esc(r.item.desc||r.item.code)},
     {k:'brand', h:'BRAND', td:'sk-k', v:r=>esc(r.d.brand||'')},
@@ -2784,6 +2807,10 @@ function wireRdms(){
   const tb=$('stock-tbody'); if(!tb || tb._rdW) return; tb._rdW=true;
   tb.addEventListener('input',e=>{ if(e.target.classList && e.target.classList.contains('rd-in')) onRdmsInput(e.target); });
   tb.addEventListener('keydown',rdmsKey);
+  tb.addEventListener('click',e=>{                    // a product picture → the big viewer, on that product
+    const d=e.target.closest('.sk-img'); if(!d) return;
+    const code=d.getAttribute('data-zcode'); openImgZoom(code, IMAGE_MAP[code]||'');
+  });
   tb.addEventListener('focusin',e=>{ if(e.target.classList && e.target.classList.contains('rd-in')) { const t=e.target; setTimeout(()=>{ if(document.activeElement===t){ try{ t.select(); }catch(_){} } },0); } });
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wireRdms); else wireRdms();
@@ -9343,7 +9370,33 @@ function renderQuotesPage(){
   if(qapiReady()) syncSavedQuotes(false);
   else setFqStatus('Not set up yet — tap ⚙ to paste your web app URL.');
 }
+/* Duplicate: the saved quotation stays as it is; what is on screen becomes a new,
+   unsaved quotation — 💾 Save then gives it its own number. */
+function renderDupBtn(){
+  const b=$('dup-btn'); if(!b) return;
+  if(CUR_QNO){
+    b.disabled=false; b.innerHTML='⧉ <span class="ss-long">Duplicate</span><span class="ss-short">Dup</span>';
+    b.title='Make a copy of '+CUR_QNO+' to change — the saved one is not touched; Save then creates a NEW quotation';
+  } else if(COPY_OF){
+    b.disabled=true; b.innerHTML='⧉ <span class="ss-long">Copy · unsaved</span><span class="ss-short">Copy</span>';
+    b.title='Copy of '+COPY_OF+', not saved yet — 💾 Save Quotation gives it its own number';
+  } else {
+    b.disabled=true; b.innerHTML='⧉ <span class="ss-long">Duplicate</span><span class="ss-short">Dup</span>';
+    b.title='Save the quotation first — then Duplicate makes a new copy to change';
+  }
+}
+function duplicateQuote(){
+  if(!CUR_QNO){ toast('Save the quotation first'); return; }
+  if(!liveItemCount()){ toast('Nothing to duplicate — the quotation is empty'); return; }
+  const src=CUR_QNO;
+  CUR_QNO=''; COPY_OF=src;
+  if($('f-qno'))  $('f-qno').value='Q-'+Date.now().toString().slice(-6);   // the real number comes when it is saved
+  if($('f-date')) $('f-date').value=new Date().toISOString().split('T')[0];
+  renderOpenBanner();
+  toast('Copy of '+src+' — change what you need, then 💾 Save Quotation saves it as a NEW quotation. '+src+' stays as it was.');
+}
 function renderOpenBanner(){
+  renderDupBtn();
   const b=$('fq-open'), t=$('fq-open-t');
   if(!b) return;
   b.classList.toggle('copy', !CUR_QNO && !!COPY_OF);
