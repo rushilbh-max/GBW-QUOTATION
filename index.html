@@ -952,28 +952,30 @@ textarea.c-inp{resize:none;height:72px}
 /* ── Stock Availability table: the columns of the stock app ── */
 /* the table scrolls inside its own box — header row fixed on top, TOTAL fixed at the bottom,
    SR#/CODE fixed on the left, both scroll bars always in view */
-#stock-table-wrap{flex:1 1 0;min-height:340px;flex-direction:column}
-#stock-tscroll{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:auto;scrollbar-color:#C9A84C #141C27}
+#stock-table-wrap{flex:0 0 auto;min-height:260px;flex-direction:column}
+#stock-tscroll{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:auto;scrollbar-color:#C9A84C #141C27}
 #stock-tscroll::-webkit-scrollbar{width:13px;height:13px}
 #stock-tscroll::-webkit-scrollbar-track{background:#141C27}
 #stock-tscroll::-webkit-scrollbar-thumb{background:#8C7535;border-radius:8px;border:3px solid #141C27}
 #stock-tscroll::-webkit-scrollbar-thumb:hover{background:#C9A84C}
 #stock-tscroll::-webkit-scrollbar-corner{background:#141C27}
+#stock-tscroll.sk-lock{overflow-y:hidden}
 .sk-t thead th{position:sticky;top:0;z-index:3}
 .sk-t tfoot td{position:sticky;bottom:0;z-index:3}
-.sk-t thead th.sk-s1,.sk-t thead th.sk-s2,.sk-t tfoot td.sk-s1,.sk-t tfoot td.sk-s2{z-index:5}
+.sk-t thead th.sk-s1,.sk-t thead th.sk-s2,.sk-t thead th.sk-s3,.sk-t tfoot td.sk-s1,.sk-t tfoot td.sk-s2,.sk-t tfoot td.sk-s3{z-index:5}
 .sk-t{width:100%;border-collapse:separate;border-spacing:0;min-width:1320px;font-family:'Jost',sans-serif}
-.sk-t th{padding:8px 6px;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--gold-l);text-align:center;background:#1A2330;border-bottom:1px solid rgba(201,168,76,0.3);line-height:1.25;white-space:nowrap;vertical-align:middle}
+.sk-t th{padding:9px 6px;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--gold-l);text-align:center;background:#1A2330;border-bottom:1px solid rgba(201,168,76,0.3);line-height:1.25;white-space:nowrap;vertical-align:middle}
 .sk-t th.sk-rd{background:#3A2A12;color:#F4D48A}
 .sk-t th.sk-br{background:#2E2218;color:#E9B48C}
 .sk-t th small{display:block;font-size:8.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#C9B88A;margin-top:2px}
-.sk-t td{padding:4px 6px;font-size:11.5px;color:#D8E4EC;text-align:center;border-bottom:1px solid rgba(255,255,255,0.06);vertical-align:middle;background:var(--ink2)}
+.sk-t td{padding:8px 6px;font-size:12.5px;color:#D8E4EC;text-align:center;border-bottom:1px solid rgba(255,255,255,0.06);vertical-align:middle;background:var(--ink2)}
 .sk-t tr.sk-na td{background:linear-gradient(rgba(224,96,96,0.09),rgba(224,96,96,0.09)),var(--ink2)}
 .sk-t .sk-s1{position:sticky;left:0;z-index:2;width:38px;min-width:38px;max-width:38px}
 .sk-t .sk-s2{position:sticky;left:38px;z-index:2;box-shadow:inset -1px 0 0 rgba(201,168,76,0.25)}
-.sk-t th.sk-s1,.sk-t th.sk-s2{z-index:5}
-.sk-t td.sk-code{font-family:'Cinzel',serif;font-size:11px;font-weight:600;color:var(--gold-l);text-align:left;white-space:nowrap}
-.sk-t td.sk-name{text-align:left;font-size:11px;color:#C0D4E4;min-width:200px;max-width:300px;line-height:1.35}
+.sk-t .sk-s3{position:sticky;left:var(--sk-l3,170px);z-index:2;box-shadow:inset -2px 0 0 rgba(201,168,76,0.35)}
+.sk-t th.sk-s1,.sk-t th.sk-s2,.sk-t th.sk-s3{z-index:5}
+.sk-t td.sk-code{font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--gold-l);text-align:left;white-space:nowrap}
+.sk-t td.sk-name{text-align:left;font-size:12px;color:#C0D4E4;min-width:200px;max-width:300px;line-height:1.35}
 .sk-t td.sk-m{color:#9FB3C4}
 .sk-t td.sk-k{font-family:Consolas,monospace;font-weight:700;color:#7FD1C3;font-size:11px}
 .sk-t td.sk-rdc{background:linear-gradient(rgba(244,212,138,0.07),rgba(244,212,138,0.07)),var(--ink2)}
@@ -2021,7 +2023,7 @@ Guest Bath, AQT-CHR-3057, 2"></textarea>
 
 <!-- STOCK AVAILABILITY SCREEN -->
 <div id="screen-stock" class="screen">
-  <div id="stock-scroll" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;padding-bottom:calc(var(--safe-b)+40px);display:flex;flex-direction:column;gap:14px">
+  <div id="stock-scroll" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;padding-bottom:calc(var(--safe-b) + 10px);display:flex;flex-direction:column;gap:14px">
 
     <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid rgba(201,168,76,0.15);text-align:center">Stock Availability</div>
 
@@ -2650,6 +2652,7 @@ function renderStock(){
     if(el){ el.focus(); try{ el.setSelectionRange(caret,caret); }catch(e){} }
   }
   stockFoot(rows, C);
+  sizeStockBox();
   if(!_bcAsked){ _bcAsked=true; loadBrandColour().then(()=>{ if($('screen-stock').classList.contains('active')) renderStock(); }); }
 
   const pct = G.length ? Math.round((avail/G.length)*100) : 0;
@@ -2663,6 +2666,31 @@ function renderStock(){
   }
   sum.innerHTML = html;
 }
+
+/* ── scrolling: first the page (export buttons / filters go up under the MRP · BEST PRICE
+   strip), then the table inside its box — whose header row, SR#, CODE and RDMS ORDER stay put ── */
+function sizeStockBox(){
+  const o=$('stock-scroll'), w=$('stock-table-wrap'); if(!o || !w || w.style.display==='none') return;
+  const cs=getComputedStyle(o), h=o.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(h>0) w.style.height=Math.max(260, Math.floor(h))+'px';
+  const t=$('stock-table'), a=document.querySelector('#stock-thead th.sk-s1'), b=document.querySelector('#stock-thead th.sk-s2');
+  if(t && a && b) t.style.setProperty('--sk-l3', (a.offsetWidth+b.offsetWidth)+'px');   // RDMS ORDER pinned right after CODE
+  syncStockLock();
+}
+function syncStockLock(){
+  const o=$('stock-scroll'), i=$('stock-tscroll'); if(!o || !i) return;
+  const atBottom = o.scrollTop + o.clientHeight >= o.scrollHeight - 2;
+  i.classList.toggle('sk-lock', !atBottom);       // until the buttons have gone up, every scroll moves the page
+}
+(function(){
+  const go=()=>{
+    const o=$('stock-scroll'); if(!o) return;
+    o.addEventListener('scroll', syncStockLock, {passive:true});
+    window.addEventListener('resize', sizeStockBox);
+    if(window.ResizeObserver) new ResizeObserver(sizeStockBox).observe(o);
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
 
 /* ── the stock app's columns on screen ── */
 let _bcAsked=false;                                    // BRAND+COLOUR tab fetched once per session for the screen
@@ -2686,7 +2714,7 @@ function stockCols(G){
   const C=[
     {k:'sr', h:'SR#', cls:'sk-s1', td:'sk-s1 sk-m', v:r=>r.sr},
     {k:'code', h:'CODE', cls:'sk-s2', td:'sk-s2 sk-code', v:r=>esc(r.item.code)},
-    {k:'rdms', h:'RDMS ORDER<small>qty</small>', cls:'sk-rd', td:'sk-rdc', v:r=>'<input class="rd-in" type="number" inputmode="numeric" min="0" step="1" data-code="'+esc(r.item.code)+'" value="'+(r.d.rdms!=null?r.d.rdms:'')+'" onwheel="this.blur()" aria-label="RDMS order qty for '+esc(r.item.code)+'">'},
+    {k:'rdms', h:'RDMS ORDER<small>qty</small>', cls:'sk-rd sk-s3', td:'sk-rdc sk-s3', v:r=>'<input class="rd-in" type="number" inputmode="numeric" min="0" step="1" data-code="'+esc(r.item.code)+'" value="'+(r.d.rdms!=null?r.d.rdms:'')+'" onwheel="this.blur()" aria-label="RDMS order qty for '+esc(r.item.code)+'">'},
     {k:'qty', h:'ORDER QTY', v:r=>'<b style="font-size:12.5px">'+r.item.qty+'</b>'+(r.lines>1?'<div style="font-size:8.5px;font-weight:600;color:var(--gold);margin-top:1px;white-space:nowrap">'+r.lines+' lines clubbed</div>':'')},
     {k:'status', h:'STATUS', v:r=>{
       const ok=r.status==='AVAILABLE', code=esc(r.item.code).replace(/'/g,"\\'");
@@ -2717,7 +2745,7 @@ function stockFoot(rows, C){
   tf.innerHTML='<tr>'+C.map(c=>{
     if(c.k==='sr') return '<td class="sk-s1"></td>';
     if(c.k==='code') return '<td class="sk-s2 sk-tl">TOTAL</td>';
-    if(c.k==='rdms') return '<td class="sk-gold" id="sk-rd-tot">'+fmtN(rd)+'</td>';
+    if(c.k==='rdms') return '<td class="sk-gold sk-s3" id="sk-rd-tot">'+fmtN(rd)+'</td>';
     if(c.k==='qty') return '<td style="font-size:12.5px">'+fmtN(qty)+'</td>';
     if(c.k==='status') return '<td style="font-size:10px;color:var(--muted2);font-weight:700">'+rows.length+' line'+(rows.length===1?'':'s')+' shown</td>';
     if(c.k==='val') return '<td class="sk-gold" id="sk-val-tot">'+_rs2(val)+'<small>'+rdmsDiscTxt()+'</small></td>';
