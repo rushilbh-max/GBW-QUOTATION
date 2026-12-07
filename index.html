@@ -490,7 +490,7 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
   #sum-strip .ss-go{order:3}
   #sum-strip .ss-name{order:5;flex:1 1 60%}
   #sum-strip .ss-save{order:6}
-  #sum-strip .ss-dup{order:7}
+  #sum-strip .ss-dup{order:4}
 }
 #tools-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 #tools-line .bb{margin-top:0;flex:1 1 auto}
@@ -646,7 +646,7 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
   #sum-strip .ss-name{order:5;flex:1 1 42%;min-width:0;height:36px;padding:0 8px}
   #sum-strip .ss-nl{display:none}
   #sum-strip .ss-save{order:6;height:36px;padding:0 12px;font-size:10.5px;letter-spacing:.8px}
-  body #sum-strip .ss-dup{order:7;padding:0 10px;font-size:10.5px;letter-spacing:.6px}
+  body #sum-strip .ss-dup{order:4;padding:0 10px;font-size:10.5px;letter-spacing:.6px}
   body #sum-strip .ss-short{display:inline}
   #sum-strip .ss-tot{flex-direction:column;align-items:flex-start;gap:0}
   #sum-strip .ss-l{font-size:7.5px;letter-spacing:1.1px}
@@ -1789,12 +1789,12 @@ body.selmode #items-list{padding-bottom:96px}
       <div class="ss-tot best"><span class="ss-l" id="t-best-l">Best Price</span><span class="ss-v" id="t-best">₹0</span></div>
       <span class="ss-info" id="t-info"></span>
       <span class="ss-gap"></span>
+      <button id="dup-btn" class="ss-dup" onclick="duplicateQuote()" disabled title="Save the quotation first — then Duplicate makes a new copy to change">⧉ Duplicate</button>
       <label class="ss-name" title="Customer name — the same box as on the Customer page">
         <span class="ss-nl">Customer</span>
         <input type="text" id="s-name" placeholder="Customer name" autocomplete="off" spellcheck="false" autocapitalize="characters">
       </label>
       <button class="ss-save js-save" onclick="saveQuoteToCloud()" title="Save this quotation to the sheet">💾 Save<span class="ss-long"> Quotation</span></button>
-      <button id="dup-btn" class="ss-dup" onclick="duplicateQuote()" disabled title="Save the quotation first — then Duplicate makes a new copy to change">⧉ Duplicate</button>
       <button class="ss-go" onclick="goPreview()">View<span class="ss-long"> Quotation</span> →</button>
     </div>
     <div id="search-wrap" style="display:none">
