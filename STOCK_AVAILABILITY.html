@@ -345,6 +345,47 @@ td.name{min-width:170px;max-width:none}
   td.code,td.clr .tag,td.brd .tag{color:#0a443f}
   td.name{color:#3c4b49}
 }
+
+/* ════════════ big picture viewer ════════════ */
+.imgcell img{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:500;background:rgba(3,4,6,.94);display:none;align-items:stretch;justify-content:center;gap:12px;
+  padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+#lb .lb-card{position:relative;flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;background:#141210;border:1px solid rgba(201,168,76,.55);border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.75)}
+#lb .lb-pic{position:relative;flex:1 1 auto;min-height:0;background:#fff}
+#lb .lb-img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain}
+#lb .lb-info{flex-shrink:0;border-top:2px solid #B89545;padding:12px 22px;color:#EDE6D6}
+#lb .lb-r1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#lb .lb-sr{color:#C9A84C;font-weight:800;font-size:14px}
+#lb .lb-code{font-family:var(--mono);color:#E9CD7A;font-weight:700;font-size:21px;letter-spacing:.4px}
+#lb .lb-st{font-size:10.5px;font-weight:800;letter-spacing:.8px;border-radius:99px;padding:3px 10px}
+#lb .lb-st.ok{background:rgba(46,160,100,.18);color:#58D68D} #lb .lb-st.no{background:rgba(220,80,70,.18);color:#FF8F84}
+#lb .lb-name{font-size:14px;color:#D8D0BE;margin-top:6px;line-height:1.4;text-transform:uppercase;letter-spacing:.3px}
+#lb .lb-r3{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:8px}
+#lb .lb-qty{display:flex;flex-direction:column;font-size:18px;font-weight:800;color:#F5EEDC;line-height:1.1}
+#lb .lb-qty i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#A89F8C;margin-bottom:3px}
+#lb .lb-pos{font-size:12px;color:#A89F8C}
+#lb .lb-x{position:absolute;top:10px;right:10px;z-index:4;width:44px;height:44px;border-radius:50%;border:1.5px solid #C9A84C;background:rgba(20,18,16,.92);color:#fff;font-size:19px;font-weight:700;cursor:pointer}
+#lb .lb-nav{flex-shrink:0;align-self:center;width:58px;height:58px;border-radius:50%;background:#141210;border:1px solid rgba(201,168,76,.55);color:#E2C766;font-size:30px;line-height:1;cursor:pointer;padding-bottom:4px}
+#lb .lb-nav:hover,#lb .lb-x:hover{background:#2A2318}
+#lb .lb-close,#lb .lb-hint{display:none}
+@media (max-width:900px){
+  #lb{gap:0}
+  #lb .lb-nav{position:absolute;top:calc(50% - 60px);z-index:3;width:46px;height:46px;font-size:25px;background:rgba(20,18,16,.88)}
+  #lb .lb-prev{left:22px} #lb .lb-next{right:22px}
+}
+@media (max-width:700px){
+  #lb{padding:calc(env(safe-area-inset-top) + 58px) 6px calc(env(safe-area-inset-bottom) + 6px)}
+  #lb .lb-card{border-radius:12px}
+  #lb .lb-x{display:none}
+  #lb .lb-prev{left:14px} #lb .lb-next{right:14px}
+  #lb .lb-img{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+  #lb .lb-info{padding:10px 14px}
+  #lb .lb-code{font-size:17px}
+  #lb .lb-close{display:flex;align-items:center;gap:8px;position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:8px;height:42px;padding:0 18px;border-radius:21px;border:1.5px solid #C9A84C;background:#141210;color:#fff;font-size:14px;font-weight:800;letter-spacing:1.2px;cursor:pointer}
+  #lb .lb-close b{font-size:18px;color:#E2C766}
+  #lb .lb-hint{display:flex;align-items:center;position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:12px;height:42px;font-size:11px;color:#A89F8C;pointer-events:none}
+}
+@media print{#lb{display:none!important}}
 </style>
 </head>
 <body>
@@ -1329,7 +1370,7 @@ function renderTable(){
         <option value="AVAILABLE"${r.override==="AVAILABLE"?" selected":""}>AVAILABLE</option>
         <option value="NOT AVAILABLE"${r.override==="NOT AVAILABLE"?" selected":""}>NOT AVAILABLE</option>
       </select></td>
-      <td class="imgcell">${(()=>{const iu=imgUrlOf(r);return iu?`<img src="${esc(imgProxy(iu,120))}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.onerror=null;this.src='${esc(iu)}';">`:"";})()}</td>
+      <td class="imgcell">${(()=>{const iu=imgUrlOf(r);return iu?`<img src="${esc(imgProxy(iu,120))}" data-full="${esc(iu)}" title="Tap to see it big" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.onerror=null;this.src='${esc(iu)}';">`:"";})()}</td>
       <td class="name">${nm}</td>
       <td class="brd">${r.brand?`<span class="tag${r.brandSrc==="master"?" fb":""}" title="${esc((r.brandName&&r.brandName!==r.brand?r.brandName+" · ":"")+(r.brandSrc==="master"?"from master catalogue (code not in BRAND+COLOUR tab)":"from BRAND+COLOUR tab"))}">${esc(r.brand)}</span>`:'<span class="dash">—</span>'}</td>
       <td class="clr">${r.colour?`<span class="tag">${esc(r.colour)}</span>`:'<span class="dash">—</span>'}</td>
@@ -2214,6 +2255,63 @@ async function resetSeed(key){
 async function clearData(key){ DB[key]={}; DB.meta[key]={t:Date.now(),src:"import"}; indexOne(key); await persist(key); buildDataManager(); renderChips(); toast(key.toUpperCase()+" cleared","ok"); }
 
 /* ---------- events ---------- */
+/* ---------- big picture viewer: tap a product picture in the results ---------- */
+const LB={list:[],i:0,hist:false};
+function lbRows(){
+  return [...document.querySelectorAll("#resBody tr")].map(tr=>{
+    const im=tr.querySelector(".imgcell img"); if(!im) return null;
+    const td=tr.children, sel=tr.querySelector(".statussel");
+    return {img:im, full:im.getAttribute("data-full")||im.src, thumb:im.src, sr:(td[0]||{}).textContent||"", code:(td[1]||{}).textContent||"",
+            qty:(td[2]||{}).textContent||"", name:(tr.querySelector("td.name")||{}).textContent||"", ok:!!(sel&&sel.classList.contains("ok"))};
+  }).filter(Boolean);
+}
+function openLB(im){
+  LB.list=lbRows(); LB.i=Math.max(0,LB.list.findIndex(x=>x.img===im));
+  let z=document.getElementById("lb");
+  if(!z){
+    z=document.createElement("div"); z.id="lb"; z.setAttribute("role","dialog"); z.setAttribute("aria-label","Product picture");
+    z.addEventListener("click",e=>{
+      if(e.target.closest(".lb-prev")){ lbGo(-1); return; }
+      if(e.target.closest(".lb-next")){ lbGo(1); return; }
+      if(e.target.closest(".lb-x")||e.target.closest(".lb-close")||!e.target.closest(".lb-card")) closeLB();
+    });
+    let tx=null,ty=null;
+    z.addEventListener("touchstart",e=>{ const t=e.touches[0]; tx=t.clientX; ty=t.clientY; },{passive:true});
+    z.addEventListener("touchend",e=>{ if(tx===null)return; const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty; tx=null;
+      if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy)) lbGo(dx<0?1:-1); else if(dy>90&&dy>1.4*Math.abs(dx)) closeLB(); },{passive:true});
+    document.addEventListener("keydown",e=>{ if(z.style.display!=="flex")return;
+      if(e.key==="Escape"){ e.preventDefault(); closeLB(); } else if(e.key==="ArrowRight"){ e.preventDefault(); lbGo(1); } else if(e.key==="ArrowLeft"){ e.preventDefault(); lbGo(-1); } });
+    window.addEventListener("popstate",()=>{ if(LB.hist){ LB.hist=false; closeLB(true); } });
+    document.body.appendChild(z);
+  }
+  lbRender(); z.style.display="flex"; document.body.style.overflow="hidden";
+  if(!LB.hist){ try{ history.pushState({lb:1},""); LB.hist=true; }catch(e){} }
+}
+function closeLB(fromBack){
+  const z=document.getElementById("lb"); if(z) z.style.display="none"; document.body.style.overflow="";
+  if(LB.hist&&!fromBack){ LB.hist=false; try{ history.back(); }catch(e){} }
+}
+function lbGo(d){ const n=LB.list.length; if(n<2)return; LB.i=(LB.i+d+n)%n; lbRender(); }
+function lbRender(){
+  const z=document.getElementById("lb"), L=LB.list[LB.i]; if(!z||!L) return;
+  const n=LB.list.length;
+  z.innerHTML=
+    '<span class="lb-hint">Swipe ↓ or tap here to close</span><button class="lb-close" aria-label="Close"><b>✕</b>CLOSE</button>'+
+    (n>1?'<button class="lb-nav lb-prev" aria-label="Previous product">‹</button>':'')+
+    '<div class="lb-card"><button class="lb-x" title="Close (Esc)" aria-label="Close">✕</button>'+
+      '<div class="lb-pic"><img class="lb-img" alt="" referrerpolicy="no-referrer"></div>'+
+      '<div class="lb-info"><div class="lb-r1"><span class="lb-sr">#'+esc(L.sr.trim())+'</span><span class="lb-code">'+esc(L.code.trim())+'</span>'+
+        '<span class="lb-st '+(L.ok?'ok':'no')+'">'+(L.ok?'AVAILABLE':'NOT AVAILABLE')+'</span></div>'+
+        '<div class="lb-name">'+esc(L.name.trim())+'</div>'+
+        '<div class="lb-r3"><span class="lb-qty"><i>Order qty</i>'+esc(L.qty.trim())+'</span><span class="lb-pos">'+(LB.i+1)+' / '+n+'</span></div></div>'+
+    '</div>'+
+    (n>1?'<button class="lb-nav lb-next" aria-label="Next product">›</button>':'');
+  const im=z.querySelector(".lb-img");
+  im.onerror=()=>{ if(!im.dataset.f2){ im.dataset.f2="1"; im.src=imgProxy(L.full,1400); } else if(!im.dataset.f3){ im.dataset.f3="1"; im.src=L.thumb; } };
+  im.src=L.full;
+  [1,-1].forEach(d=>{ const nb=LB.list[(LB.i+d+n)%n]; if(nb){ const p=new Image(); p.referrerPolicy="no-referrer"; p.src=nb.full; } });
+}
+
 function bind(){
   $$(".tab").forEach(t=>t.onclick=()=>{ $$(".tab").forEach(x=>x.classList.remove("active")); t.classList.add("active");
     $$(".view").forEach(v=>v.classList.remove("active")); $("#view-"+t.dataset.view).classList.add("active"); });
@@ -2263,6 +2361,7 @@ function bind(){
     rd.readAsDataURL(f); $("#brandLogoFile").value=""; };
   $("#brandLogoRemove").onclick=async()=>{ DB.brandcfg.logo=null; DB.brandcfg.lw=0; DB.brandcfg.lh=0; await persist("brandcfg"); applyBrandUI(); toast("Using default Grace Bath World logo","ok"); };
   $("#resSearch").oninput=renderTable;
+  $("#resBody").addEventListener("click",e=>{ const im=e.target.closest(".imgcell img"); if(im) openLB(im); });
   $("#resBody").onchange=e=>{ const sel=e.target.closest(".statussel"); if(!sel)return;
     const sr=+sel.dataset.sr; const r=results.find(x=>x.sr===sr); if(!r)return;
     const key=String(r.code).trim().toUpperCase(); const v=sel.value;
