@@ -1591,6 +1591,11 @@ async function preloadImages(){
 // Browser-print export: builds a branded HTML report with native <img> tags (loaded by the
 // browser through the image proxy) and opens the print dialog — same proven approach as the
 // quotation app, so images always render. Save as PDF from the print dialog.
+/* PDF file name: "<Customer> - Stock Availability" (Chrome's Save as PDF takes it from the page title) */
+function pdfName(){
+  const p=String(partyName||"").replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g," ").trim();
+  return p ? p+" - Stock Availability" : "Stock Availability";
+}
 function printWithImages(mode){
   if(!results.length){ toast("Run a stock check first","warn"); return; }
   const short = mode==="short";
@@ -1612,7 +1617,7 @@ function printWithImages(mode){
     return `<tr class="${ok?"":"na"}"><td class="sr">${i+1}</td><td class="code">${esc(r.code)}</td><td class="qty">${r.qty}</td><td class="st ${ok?"ok":"no"}">${st}</td>${imgCell}<td class="name">${esc(r.name||"—")}</td>${tail}</tr>`;
   }).join("");
   const thead = `<tr><th>SR#</th><th>Code</th><th>Order Qty</th><th>Status</th>${withImg?"<th>Image</th>":""}<th>Item Name</th>${short?"":"<th>Brand</th><th>Colour</th><th>GBW Stock</th><th>Display</th><th>Pending Orders</th><th>Net Stock</th><th>MVP Pending</th><th>MSL</th>"}</tr>`;
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Stock Availability${short?" · Short":""}</title>
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(pdfName())}</title>
   <style>
     @page{size:A4 ${short?"portrait":"landscape"};margin:10mm 8mm}
     *{box-sizing:border-box}
@@ -1779,7 +1784,7 @@ async function exportPdf(mode){
   for(let i=1;i<=pages;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(muted[0],muted[1],muted[2]);
     doc.text(`Page ${i} of ${pages}`, PW/2, PH-5.5, {align:"center"}); }
 
-  const fn=company.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")+(detailed?"-stock-":"-stock-short-")+now.toISOString().slice(0,10)+".pdf";
+  const fn=pdfName()+".pdf";
   doc.save(fn);
   if(!withImg){
     const haveImgData=Object.keys(DB.img||{}).length;
