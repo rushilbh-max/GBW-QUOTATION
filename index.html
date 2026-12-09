@@ -510,6 +510,11 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
 #ed-code-dd .ecd-none,#ed-code-dd .ecd-more{padding:12px 14px;font-family:'Cormorant',serif;font-style:italic;font-size:13px;color:var(--muted2)}
 #ed-code-dd .ecd-more{padding:8px 14px;font-size:12px;border-top:1px solid rgba(255,255,255,0.05)}
 #ed-code-dd.up{box-shadow:0 -12px 40px rgba(0,0,0,0.6)}
+/* opening upwards: best match at the bottom, next to the code box */
+#ed-code-dd.open.up{display:flex;flex-direction:column-reverse}
+#ed-code-dd.open.up > *{flex-shrink:0}
+#ed-code-dd.open.up .ecd-cols{order:1}
+#ed-code-dd.open.up .ecd-more{order:2;border-top:none;border-bottom:1px solid rgba(255,255,255,0.05)}
 #upload-msg .nf-box,#bathroom-msg .nf-box{margin-top:10px;padding:10px 12px;border-radius:6px;background:rgba(224,96,96,0.08);border:1px solid rgba(224,96,96,0.35);color:#F0A0A0}
 .nf-head{font-family:'Jost',sans-serif;font-size:12px;font-weight:700}
 .nf-list{margin-top:8px;max-height:240px;overflow:auto;border-radius:5px;border:1px solid rgba(255,255,255,0.08)}
@@ -8664,7 +8669,7 @@ function watchEdCodeDrop(){
   const tick=()=>{
     const dd=$('ed-code-dd');
     if(!dd || !dd.classList.contains('open') || !_edActiveInput || !_edActiveInput.isConnected){ _edWatch=0; return; }
-    const r=_edActiveInput.getBoundingClientRect(), k=r.top+'|'+r.left+'|'+r.width+'|'+window.innerHeight;
+    const r=_edActiveInput.getBoundingClientRect(), vv=window.visualViewport, k=r.top+'|'+r.left+'|'+r.width+'|'+window.innerHeight+'|'+(vv?vv.height+'|'+vv.offsetTop:'');
     if(k!==last){ if(last) placeEdCodeDrop(dd, _edActiveInput); last=k; }
     _edWatch=requestAnimationFrame(tick);
   };
@@ -8673,17 +8678,25 @@ function watchEdCodeDrop(){
 /* Under the code box when there is room; near the bottom of the screen it
    opens UPWARDS instead, so the whole list is always on screen. */
 function placeEdCodeDrop(dd, input){
-  const r=input.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight;
-  const w=Math.min(Math.max(r.width, vw>900?480:320), vw-12);
-  dd.style.left=Math.max(6,Math.min(r.left, vw-w-6))+'px';
+  /* Measured against the part of the screen you can actually SEE (on a phone the
+     keyboard covers the rest), so the list never runs off the top. When it has to
+     open upwards, the best match sits at its BOTTOM — right next to the code box
+     you are typing in — and the rest go up from there. */
+  const r=input.getBoundingClientRect(), vv=window.visualViewport;
+  const vTop=vv?vv.offsetTop:0, vH=vv?vv.height:window.innerHeight, vLeft=vv?vv.offsetLeft:0, vW=vv?vv.width:window.innerWidth;
+  const lh=window.innerHeight;                      // fixed boxes are placed against the page's own viewport
+  const w=Math.min(Math.max(r.width, vW>900?480:320), vW-12);
+  dd.style.left=Math.max(vLeft+6, Math.min(r.left, vLeft+vW-w-6))+'px';
   dd.style.width=w+'px';
-  const want=Math.min(440, Math.round(vh*0.62));
-  const below=vh-r.bottom-12, above=r.top-12;
-  const up=below<want && above>below;               // not enough room below for the full list → whichever side has more
-  dd.style.maxHeight=Math.max(150, Math.min(want, up?above:below))+'px';
+  const want=Math.min(440, Math.round(vH*0.62));
+  const below=vTop+vH-r.bottom-10, above=r.top-vTop-10;
+  const up=below<Math.min(want,210) && above>below;   // down whenever ~3 products fit under the box
+  dd.style.maxHeight=Math.max(120, Math.min(want, up?above:below))+'px';
   dd.classList.toggle('up', up);
-  if(up){ dd.style.top='auto'; dd.style.bottom=(vh-r.top+4)+'px'; }
+  if(up){ dd.style.top='auto'; dd.style.bottom=(lh-r.top+4)+'px'; }
   else  { dd.style.bottom='auto'; dd.style.top=(r.bottom+4)+'px'; }
+  if(up && !dd._upInit){ dd.scrollTop=dd.scrollHeight; }   // start at the best match (bottom)
+  dd._upInit=up;
 }
 function edPickColour(c){
   _edColour=c||'';
@@ -8705,6 +8718,7 @@ function edDropOpen(){ const dd=$('ed-code-dd'); return !!(dd && dd.classList.co
 function edDropShown(){ const dd=$('ed-code-dd'); return !!(dd && dd.classList.contains('open')); }
 function edDropMove(d){
   const dd=$('ed-code-dd'); if(!dd) return;
+  if(dd.classList.contains('up')) d=-d;             // flipped list: ↑ goes to the next match, which sits above
   const r=[...dd.querySelectorAll('[data-pick]')]; if(!r.length) return;
   let k=r.findIndex(x=>x.classList.contains('hl'));
   k=Math.max(0, Math.min(r.length-1, k+d));
