@@ -2120,6 +2120,8 @@ Guest Bath, AQT-CHR-3057, 2"></textarea>
       <button class="btn-print-alt" onclick="exportQuotationExcel()">📊 Excel</button>
       <button class="btn-print-alt" onclick="doPrint()">🖨 Export PDF</button>
       <button class="btn-print-alt" onclick="doPrintMRP()">💎 MRP Only</button>
+      <button class="btn-print-alt" onclick="doPlainMRPPrint()" title="Plain black-and-white table like Plain GST, with MRP only — no rate, GST or best price">📄 Plain MRP</button>
+      <button class="btn-print-alt" onclick="doPlainMrpPDF()" title="Plain MRP without pictures — saved straight to this device as a PDF">⬇ Plain MRP · No Image</button>
       <button class="btn-print-alt" onclick="doPlainPrint()">📄 Plain GST</button>
       <button class="btn-print-alt" onclick="doPlainGstPDF()" title="Plain GST without pictures — saved straight to this device as a PDF">⬇ Plain GST · No Image</button>
       <button class="btn-print-alt" onclick="doPrintSelection()" title="SR# · Code · Qty · Product Image · Item Name — no prices">🗂 Selection Sheet</button>
@@ -7471,6 +7473,87 @@ function doPrintMRP(){
 }
 
 // ── PLAIN PDF EXPORT (simple bordered table — matches the plain-quote layout) ──
+/* ════════════════════════════════════════════════════════════════════════
+   PLAIN MRP — the Plain GST page (black & white, plain table, pictures, no
+   cover / header, no browser date-time-address) but with MRP only:
+     SR# · CODE · QTY · PRODUCT IMAGE · ITEM NAME · MRP · TOTAL MRP
+   Bathroom-wise quotes get a band per bathroom, an MRP subtotal after each,
+   and a bathroom summary (items · MRP total) at the end. Like 💎 MRP Only,
+   no discount, GST, best price or extra charges appear on it.
+   ════════════════════════════════════════════════════════════════════════ */
+function doPlainMRPPrint(noImg){
+  noImg = noImg===true;                       // true → no PRODUCT IMAGE column
+  const live=(S.items||[]).filter(i=>!isBlankRow(i));
+  if(!live.length){ alert('Add some products to the quotation first.'); return; }
+  const NC=noImg?6:7;
+  const totQty=live.reduce((a,i)=>a+i.qty,0), totMrp=live.reduce((a,i)=>a+i.mrp*i.qty,0);
+  const inBath=S.bathrooms && S.bathrooms.length>0;
+  function itemRow(item, sr){
+    const url=IMAGE_MAP[item.code]||'';
+    const imgCell=url ? '<div class="imgbox"><img src="'+url+'" onerror="this.parentNode.innerHTML=\'\'" alt=""/></div>' : '<div class="imgbox"></div>';
+    return '<tr'+(isRet(item)?' class="p-ret"':'')+'>'
+      +'<td class="c-sr">'+sr+'</td>'
+      +'<td class="c-code">'+esc(item.code)+'</td>'
+      +'<td class="c-qty"'+retQtyStyle(item)+'>'+qtyTxt(item.qty)+' PCS</td>'
+      +(noImg?'':'<td class="c-img">'+imgCell+'</td>')
+      +'<td class="c-name">'+esc(item.desc||item.code)+(isRet(item)?'<br>'+RET_MARK:'')+'</td>'
+      +'<td class="c-num">'+fmtG(item.mrp)+'</td>'
+      +'<td class="c-num c-tot">'+fmtG(item.mrp*item.qty)+'</td>'
+      +'</tr>';
+  }
+  let rows='', bsum='';
+  if(inBath){
+    let sr=0, gM=0, gQ=0, sumBody='';
+    S.bathrooms.forEach(bath=>{
+      const its=bath.items.filter(i=>!isBlankRow(i)); if(!its.length) return;
+      let bM=0,bQ=0; its.forEach(i=>{ bM+=i.mrp*i.qty; bQ+=i.qty; }); gM+=bM; gQ+=bQ;
+      rows+='<tr class="bath-hd"><td colspan="'+NC+'">'+esc(bath.name)+' &nbsp;&middot;&nbsp; '+its.length+' product(s) &nbsp;&middot;&nbsp; '+qtyTxt(bQ)+' PCS</td></tr>';
+      its.forEach(item=>{ sr++; rows+=itemRow(item, sr); });
+      rows+='<tr class="bath-sub"><td colspan="'+(NC-1)+'">'+esc(bath.name)+' — MRP SUBTOTAL</td><td class="c-num">'+fmtG(bM)+'</td></tr>';
+      sumBody+='<tr><td>'+esc(bath.name)+'</td><td>'+qtyTxt(bQ)+' PCS</td><td>'+fmtG(bM)+'</td></tr>';
+    });
+    bsum='<table class="bsum"><thead><tr class="pg-sp"><td colspan="3"></td></tr><tr><th>BATHROOM</th><th>ITEMS</th><th>MRP TOTAL</th></tr></thead>'
+      +'<tfoot><tr class="pg-sp"><td colspan="3"></td></tr></tfoot><tbody>'+sumBody
+      +'<tr class="grand"><td>TOTAL</td><td>'+qtyTxt(gQ)+' PCS</td><td>'+fmtG(gM)+'</td></tr></tbody></table>';
+  } else {
+    rows=live.map((item,idx)=>itemRow(item, idx+1)).join('');
+  }
+  const footRow='<tr class="foot"><td></td><td></td><td class="c-qty foot-strong">'+qtyTxt(totQty)+' PCS</td>'+(noImg?'':'<td></td>')
+    +'<td colspan="2" class="foot-grand-lbl">TOTAL MRP</td><td class="c-num foot-grand-val">'+fmtG(totMrp)+'</td></tr>';
+  const html='<!DOCTYPE html><html><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>'
+    +'<title>'+esc(pdfTitle())+'</title><style>'
+    +'@page{ size:A4 portrait; margin:0 }*{ box-sizing:border-box }'
+    +'body{ font-family:Arial,Helvetica,sans-serif; color:#000; margin:0; padding:0 10mm; -webkit-print-color-adjust:exact; print-color-adjust:exact }'
+    +'tr.pg-sp td,tr.pg-sp th{ border:none!important; padding:0!important; height:12mm; background:transparent!important }'
+    +'tfoot{ display:table-footer-group } thead{ display:table-header-group }'
+    +'table{ width:100%; border-collapse:collapse; table-layout:fixed }'
+    +'th,td{ border:1px solid #000; padding:5px 4px; font-size:10px; vertical-align:middle; word-wrap:break-word; overflow-wrap:anywhere; text-align:center }'
+    +'thead th{ background:#fff; font-weight:700; font-size:10px; letter-spacing:.2px }'
+    +'tbody tr{ page-break-inside:avoid; break-inside:avoid }'
+    +'.c-sr{ font-weight:700 } .c-code{ font-weight:700; font-size:10px } .c-qty{ font-weight:700 } .c-img{ padding:3px; overflow:hidden }'
+    +'.c-name{ font-size:10px; font-weight:600 } .c-num{ font-weight:700; font-variant-numeric:tabular-nums } .c-tot{ font-size:11px }'
+    +'.imgbox{ width:72px; max-width:100%; height:72px; background:#fff; margin:0 auto; display:flex; align-items:center; justify-content:center; overflow:hidden }'
+    +'.imgbox img{ width:100%; max-width:72px; height:72px; object-fit:contain; display:block }'
+    +'col.w-sr{width:28px} col.w-code{width:104px} col.w-qty{width:50px} col.w-img{width:86px} col.w-mrp{width:78px} col.w-tot{width:92px}'
+    +'tr.bath-hd td{ background:#e9e9e9; font-weight:700; font-size:12px; letter-spacing:.5px; text-transform:uppercase; text-align:left; padding:9px 10px }'
+    +'tr.bath-hd{ page-break-after:avoid; break-after:avoid }'
+    +'tr.bath-sub td{ background:#f5f5f5; font-weight:700; font-size:11px } tr.bath-sub td:first-child{ text-align:right; font-style:italic; padding-right:10px }'
+    +'tr.bath-sub{ page-break-before:avoid; break-before:avoid }'
+    +'.bsum{ table-layout:auto; page-break-inside:avoid; break-inside:avoid } .bsum tr.pg-sp td{ height:8mm }'
+    +'.bsum th,.bsum td{ border:1px solid #000; padding:7px 12px; font-size:11px } .bsum td:first-child{ text-align:left; font-weight:700 }'
+    +'.bsum tr.grand td{ background:#e6e6e6; font-weight:700; font-size:12px }'
+    +'tr.foot td{ font-size:13px } .foot-strong{ font-weight:700 } .foot-grand-lbl{ text-align:right; font-weight:700; font-size:12px; padding-right:10px } .foot-grand-val{ font-weight:700; font-size:14px }'
+    +'</style></head><body><table><colgroup><col class="w-sr"><col class="w-code"><col class="w-qty">'+(noImg?'':'<col class="w-img">')+'<col><col class="w-mrp"><col class="w-tot"></colgroup>'
+    +'<thead><tr class="pg-sp"><td colspan="'+NC+'"></td></tr><tr><th>SR#</th><th>CODE</th><th>QTY</th>'+(noImg?'':'<th>PRODUCT IMAGE</th>')+'<th>ITEM NAME</th><th>MRP</th><th>TOTAL MRP</th></tr></thead>'
+    +'<tfoot><tr class="pg-sp"><td colspan="'+NC+'"></td></tr></tfoot><tbody>'+rows+footRow+'</tbody></table>'+bsum
+    +'<script>window.onload=function(){setTimeout(function(){window.print();},500);}<\/script></body></html>';
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const win=window.open(url,'_blank');
+  if(!win) toast('Allow pop-ups for this site to open the Plain MRP page');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
 function doPlainPrint(noImg){
   noImg = noImg===true;                       // true → no PRODUCT IMAGE column (9 columns)
   const NC = noImg ? 9 : 10;
@@ -7742,6 +7825,82 @@ function buildPlainGstPDF(){
   let pages=1; try{ pages=doc.internal.getNumberOfPages(); }catch(e){}
   toast('Plain GST PDF saved — '+live.length+' line'+(live.length===1?'':'s')+', '+pages+' page'+(pages===1?'':'s'));
   return doc;
+}
+/* PLAIN MRP · NO IMAGE — the Plain MRP table drawn as a real PDF and saved
+   straight to the device (same engine as Plain GST · No Image):
+     SR# · CODE · QTY · ITEM NAME · MRP · TOTAL MRP                         */
+function buildPlainMrpPDF(){
+  const J=jsPDFCtor();
+  const doc=new J({orientation:'portrait',unit:'mm',format:'a4'});
+  const M=10, BLACK=[0,0,0], RED=[192,57,43];
+  const live=S.items.filter(i=>!isBlankRow(i));
+  const totQty=live.reduce((a,i)=>a+i.qty,0), totMrp=live.reduce((a,i)=>a+i.mrp*i.qty,0);
+  const q=n=>pdfTxt(qtyTxt(n))+' PCS';
+  const body=[], subs=[]; let sr=0;
+  const line=it=>{ sr++; const ret=isRet(it);
+    body.push([String(sr), pdfTxt(it.code), {content:q(it.qty), styles:ret?{textColor:RED}:{}},
+      ret ? {content:pdfTxt(it.desc||it.code)+'\n(RETURNED)', styles:{textColor:RED}} : pdfTxt(it.desc||it.code),
+      pdfTxt(fmtG(it.mrp)), {content:pdfTxt(fmtG(it.mrp*it.qty)), styles:Object.assign({fontSize:8.8}, ret?{textColor:RED}:{})}]); };
+  if(S.bathrooms && S.bathrooms.length){
+    S.bathrooms.forEach(b=>{
+      const its=b.items.filter(i=>!isBlankRow(i)); if(!its.length) return;
+      const bq=its.reduce((a,i)=>a+i.qty,0), bm=its.reduce((a,i)=>a+i.mrp*i.qty,0);
+      body.push([{content:pdfTxt(String(b.name).toUpperCase()+'   \u00b7   '+its.length+' product(s)   \u00b7   '+qtyTxt(bq)+' PCS'), colSpan:6,
+        styles:{fillColor:[233,233,233], fontStyle:'bold', fontSize:9.5, halign:'left', cellPadding:{top:2.4,bottom:2.4,left:3,right:3}}}]);
+      its.forEach(line);
+      const st={fillColor:[245,245,245], fontStyle:'bold', fontSize:8.8};
+      body.push([{content:pdfTxt(String(b.name).toUpperCase()+' \u2014 MRP SUBTOTAL'), colSpan:5, styles:Object.assign({halign:'right', fontStyle:'bolditalic'},st)},
+        {content:pdfTxt(fmtG(bm)), styles:st}]);
+      subs.push([pdfTxt(String(b.name).toUpperCase()), q(bq), pdfTxt(fmtG(bm))]);
+    });
+  } else live.forEach(line);
+  const F={fontStyle:'bold', fontSize:10};
+  body.push(['', '', {content:q(totQty), styles:F},
+    {content:'TOTAL MRP', colSpan:2, styles:{fontStyle:'bold', fontSize:10, halign:'right'}},
+    {content:pdfTxt(fmtG(totMrp)), styles:{fontStyle:'bold', fontSize:11}}]);
+  doc.autoTable({
+    startY:12, margin:{left:M, right:M, top:12, bottom:12},
+    head:[['SR#','CODE','QTY','ITEM NAME','MRP','TOTAL MRP']],
+    body:body, theme:'grid', showHead:'everyPage', rowPageBreak:'avoid',
+    styles:{font:'helvetica', fontSize:8.4, textColor:BLACK, lineColor:BLACK, lineWidth:0.2, cellPadding:1.8, halign:'center', valign:'middle', overflow:'linebreak'},
+    headStyles:{fillColor:[255,255,255], textColor:BLACK, fontStyle:'bold', fontSize:8, lineColor:BLACK, lineWidth:0.2, cellPadding:{top:2,bottom:2,left:0.6,right:0.6}},
+    columnStyles:{
+      0:{cellWidth:10, fontStyle:'bold'},
+      1:{cellWidth:36, fontStyle:'bold'},
+      2:{cellWidth:17, fontStyle:'bold'},
+      3:{cellWidth:'auto', fontStyle:'bold', fontSize:8, halign:'center'},
+      4:{cellWidth:22, fontStyle:'bold'},
+      5:{cellWidth:26, fontStyle:'bold'}
+    },
+  });
+  if(subs.length){
+    const G={fillColor:[230,230,230], fontStyle:'bold', fontSize:9.5};
+    subs.push([{content:'TOTAL', styles:G}, {content:q(totQty), styles:G}, {content:pdfTxt(fmtG(totMrp)), styles:G}]);
+    doc.autoTable({
+      startY:doc.lastAutoTable.finalY+8, margin:{left:M, right:M, top:12, bottom:12},
+      head:[['BATHROOM','ITEMS','MRP TOTAL']], body:subs, theme:'grid', pageBreak:'avoid', rowPageBreak:'avoid',
+      styles:{font:'helvetica', fontSize:8.8, textColor:BLACK, lineColor:BLACK, lineWidth:0.2, cellPadding:2.2, halign:'center', valign:'middle'},
+      headStyles:{fillColor:[255,255,255], textColor:BLACK, fontStyle:'bold', lineColor:BLACK, lineWidth:0.2},
+      columnStyles:{0:{halign:'left', fontStyle:'bold'}}
+    });
+  }
+  try{ doc.setProperties({title:pdfTitle()}); }catch(e){}
+  doc.save(pdfTitle()+'.pdf');
+  let pages=1; try{ pages=doc.internal.getNumberOfPages(); }catch(e){}
+  toast('Plain MRP PDF saved — '+live.length+' line'+(live.length===1?'':'s')+', '+pages+' page'+(pages===1?'':'s'));
+  return doc;
+}
+async function doPlainMrpPDF(){
+  if(!S.items.filter(i=>!isBlankRow(i)).length){ alert('Add some products to the quotation first.'); return; }
+  if(!pdfLibReady()) toast('Preparing the PDF…');
+  let ok=false;
+  try{ ok=await ensurePdfLib(); }catch(e){ ok=false; }
+  if(ok){
+    try{ buildPlainMrpPDF(); return; }
+    catch(e){ console.error('plain MRP pdf failed', e); }
+  }
+  doPlainMRPPrint(true);                       // no library reachable — the same table as a printable page
+  toast('Opened a printable Plain MRP (no image) — use Save as PDF');
 }
 async function doPlainGstPDF(){
   if(!S.items.filter(i=>!isBlankRow(i)).length){ alert('Add some products to the quotation first.'); return; }
