@@ -1,4 +1,6 @@
 <html lang="en"><head>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1749,6 +1751,90 @@ body.selmode #items-list{padding-bottom:96px}
 
 </head>
 <body>
+<!-- ═══ PIN gate: asked once per device; the device is then remembered.
+     Only a scrambled (SHA-256) form of the PIN is in this file. To change the
+     PIN, replace GBW_PIN_HASH with sha256("gbw-quote-pin-v1:" + newPIN). ═══ -->
+<div id="pin-gate" role="dialog" aria-modal="true" aria-label="Enter PIN">
+  <div class="pg-box">
+    <div class="pg-brand">Grace Bath World</div>
+    <div class="pg-sub">Quotation Studio</div>
+    <div class="pg-lock" aria-hidden="true">🔒</div>
+    <label class="pg-lbl" for="pg-in">Enter PIN</label>
+    <input id="pg-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-describedby="pg-msg">
+    <button id="pg-go" type="button">Open</button>
+    <div id="pg-msg" class="pg-msg" aria-live="polite"></div>
+  </div>
+</div>
+<style>
+#pin-gate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#1c1810 0%,#07080b 70%);font-family:'Jost',Arial,sans-serif;padding:20px}
+html.pin-ok #pin-gate{display:none}
+html:not(.pin-ok) body{overflow:hidden}
+#pin-gate .pg-box{width:100%;max-width:340px;text-align:center;background:#0f1115;border:1px solid rgba(201,168,76,.5);border-radius:18px;padding:30px 26px 24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
+#pin-gate .pg-brand{font-family:'Cinzel',Georgia,serif;font-size:24px;font-weight:700;letter-spacing:1.5px;color:#E9CD7A}
+#pin-gate .pg-sub{font-family:'Cormorant',Georgia,serif;font-style:italic;font-size:15px;color:#A99A74;margin-top:2px}
+#pin-gate .pg-lock{font-size:30px;margin:18px 0 6px}
+#pin-gate .pg-lbl{display:block;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#C9B88A;margin-bottom:8px}
+#pin-gate input{width:100%;height:52px;text-align:center;font-size:26px;letter-spacing:12px;font-weight:700;color:#F5EEDC;background:#07080b;border:1.5px solid rgba(201,168,76,.55);border-radius:12px;outline:none;padding:0 0 0 12px}
+#pin-gate input:focus{border-color:#E2C766;box-shadow:0 0 0 3px rgba(226,199,102,.18)}
+#pin-gate button{width:100%;height:46px;margin-top:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#B8902F,#E6C66A);color:#111;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+#pin-gate button:disabled{opacity:.45;cursor:not-allowed}
+#pin-gate .pg-msg{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:#FF8F84}
+#pin-gate .pg-box.shake{animation:pgshake .35s}
+@keyframes pgshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+</style>
+<script>
+(function(){
+  var GBW_PIN_HASH="828af438d1d4f059a30458730f772970d8e12ba110319c4c7430213a678e6239";
+  var KEY="gbw_pin_ok", SALT="gbw-quote-pin-v1:";
+function gbwSha256(s){
+  var K=[],H=[],i,j,p=2;
+  for(var c=0;c<64;p++){ var pr=true; for(j=2;j*j<=p;j++) if(p%j===0){pr=false;break;} if(pr){ if(c<8) H[c]=(Math.pow(p,1/2)*4294967296)|0; K[c++]=(Math.pow(p,1/3)*4294967296)|0; } }
+  var b=unescape(encodeURIComponent(s)), l=b.length*8, w=[];
+  for(i=0;i<b.length;i++) w[i>>2]|=b.charCodeAt(i)<<((3-i%4)*8);
+  w[l>>5]|=0x80<<(24-l%32); w[((l+64>>9)<<4)+15]=l;
+  for(j=0;j<w.length;j+=16){
+    var a=H.slice(0), W=[];
+    for(i=0;i<64;i++){
+      if(i<16) W[i]=w[j+i]|0;
+      else { var x=W[i-15], y=W[i-2];
+        W[i]=(((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+W[i-16]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10))+W[i-7])|0; }
+      var e=a[4], t1=(a[7]+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&a[5])^(~e&a[6]))+K[i]+W[i])|0,
+          f=a[0], t2=(((f>>>2|f<<30)^(f>>>13|f<<19)^(f>>>22|f<<10))+((f&a[1])^(f&a[2])^(a[1]&a[2])))|0;
+      a=[(t1+t2)|0].concat(a); a[4]=(a[4]+t1)|0; a.pop();
+    }
+    for(i=0;i<8;i++) H[i]=(H[i]+a[i])|0;
+  }
+  var o=''; for(i=0;i<8;i++) o+=('00000000'+(H[i]>>>0).toString(16)).slice(-8); return o;
+}
+
+  var root=document.documentElement;
+  try{ if(localStorage.getItem(KEY)===GBW_PIN_HASH){ root.classList.add("pin-ok"); return; } }catch(e){}
+  var inp=document.getElementById("pg-in"), go=document.getElementById("pg-go"), msg=document.getElementById("pg-msg"), box=document.querySelector("#pin-gate .pg-box");
+  var tries=0, until=0, timer=null;
+  function locked(){ return Date.now()<until; }
+  function tick(){ var s=Math.ceil((until-Date.now())/1000);
+    if(s>0){ msg.textContent="Too many tries — wait "+s+" s"; go.disabled=true; inp.disabled=true; }
+    else { clearInterval(timer); timer=null; msg.textContent=""; go.disabled=false; inp.disabled=false; inp.focus(); } }
+  function check(){
+    if(locked()) return;
+    var v=String(inp.value||"").replace(/\D/g,"");
+    if(!v) return;
+    if(gbwSha256(SALT+v)===GBW_PIN_HASH){
+      try{ localStorage.setItem(KEY,GBW_PIN_HASH); }catch(e){}
+      root.classList.add("pin-ok"); inp.value=""; inp.blur();
+      return;
+    }
+    tries++; inp.value=""; box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+    if(tries>=5){ tries=0; until=Date.now()+30000; tick(); timer=setInterval(tick,1000); }
+    else msg.textContent="Wrong PIN — try again";
+  }
+  inp.addEventListener("keydown",function(e){ e.stopPropagation(); if(e.key==="Enter"){ e.preventDefault(); check(); } });
+  inp.addEventListener("input",function(){ inp.value=inp.value.replace(/\D/g,""); msg.textContent=locked()?msg.textContent:""; if(inp.value.length===4 && gbwSha256(SALT+inp.value)===GBW_PIN_HASH) check(); });
+  go.addEventListener("click",check);
+  document.getElementById("pin-gate").addEventListener("keydown",function(e){ e.stopPropagation(); });
+  setTimeout(function(){ try{ inp.focus(); }catch(e){} },60);
+})();
+</script>
 <div id="app">
 
 <!-- ── FIRST-LOAD OFFLINE OVERLAY (shown only when no catalogue is available) ── -->
