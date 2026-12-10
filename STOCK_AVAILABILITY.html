@@ -1381,19 +1381,34 @@ function renderSummary(){
     <div class="stat no"><div class="n">${tot-ok}</div><div class="l">Not available</div></div>
     <div class="stat"><div class="n">${results.filter(r=>!r.found).length}</div><div class="l">Not in master</div></div>`;
 }
-function renderTable(){
+/* the rows the table shows — All/Available switch, header filters, search box, sort.
+   The PDF reports print exactly these rows. */
+function screenRows(withCount){
   const q=$("#resSearch").value.trim().toLowerCase();
   let rows=results.slice();
   if(resFilter==="ok") rows=rows.filter(r=>effStatus(r)==="AVAILABLE");
   if(resFilter==="no") rows=rows.filter(r=>effStatus(r)!=="AVAILABLE");
   rows=rows.filter(r=>passCols(r,null));
-  renderFilterBar(rows.length);
+  const afterFilters=rows.length;
   if(q) rows=rows.filter(r=>r.code.toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q)||(r.brand||"").toLowerCase().includes(q)||(r.colour||"").toLowerCase().includes(q)||(r.brandName||"").toLowerCase().includes(q));
   const dir=sortDir, k=sortKey;
   rows.sort((a,b)=>{ let x=a[k],y=b[k];
     if(k==="status"){ x=effStatus(a); y=effStatus(b); }
     if(typeof x==="number"&&typeof y==="number")return (x-y)*dir;
     return String(x).localeCompare(String(y))*dir; });
+  if(withCount) rows.afterFilters=afterFilters;
+  return rows;
+}
+function filterSummary(){
+  const parts=[];
+  if(resFilter==="ok") parts.push("Available only"); else if(resFilter==="no") parts.push("Not available only");
+  Object.keys(colFilters).forEach(k=>{ const v=[...colFilters[k]]; parts.push(COLS[k].t+": "+(v.length<=3?v.join(", "):v.length+" values")); });
+  const q=$("#resSearch").value.trim(); if(q) parts.push('Search "'+q+'"');
+  return parts.join("  ·  ");
+}
+function renderTable(){
+  const rows=screenRows(true), k=sortKey, dir=sortDir;
+  renderFilterBar(rows.afterFilters);
   const body=$("#resBody");
   if(!rows.length){ body.innerHTML=`<tr><td colspan="14" class="empty" style="padding:40px">No rows match this filter.</td></tr>`;
     $$("#resTable thead th").forEach(th=>th.classList.toggle("filtered",!!(th.dataset.k&&colFilters[th.dataset.k]))); return; }
@@ -1735,17 +1750,20 @@ function pdfName(){
 }
 function printWithImages(mode){
   if(!results.length){ toast("Run a stock check first","warn"); return; }
+  const R=screenRows();                        // exactly what the table shows (filters, search, sort)
+  if(!R.length){ toast("No rows match the filters — nothing to print","warn"); return; }
+  const filt=R.length<results.length ? filterSummary() : "";
   const short = mode==="short";
-  const withImg = results.some(r=>imgUrlOf(r));
+  const withImg = R.some(r=>imgUrlOf(r));
   const brand = (DB.brandcfg&&DB.brandcfg.name)||"GRACE BATH WORLD";
   const lg = effLogo();
   const logo = lg && lg.url; const lw = (lg&&lg.w)||820, lh = (lg&&lg.h)||133;
   const now=new Date();
   const dt=now.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+", "+now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:true});
   const soMode=salesOrder; const stMode=statusDisplay;
-  const avail=results.filter(r=>effStatus(r)==="AVAILABLE").length;
-  const totQty=results.reduce((s,r)=>s+(+r.qty||0),0);
-  const rows=results.map((r,i)=>{
+  const avail=R.filter(r=>effStatus(r)==="AVAILABLE").length;
+  const totQty=R.reduce((s,r)=>s+(+r.qty||0),0);
+  const rows=R.map((r,i)=>{
     const st=effStatus(r); const ok=st==="AVAILABLE";
     const iu=imgUrlOf(r);
     // RAW url straight into <img> — exactly like the quotation app; the browser renders it (no CORS/proxy needed)
@@ -1767,6 +1785,8 @@ function printWithImages(mode){
     .head .r{text-align:right;font-size:11px;color:#5b6b67;line-height:1.5}
     .head .r b{color:#0f5c4d}
     .head .r .sum{font-weight:700;color:#0f5c4d;font-size:12px}
+    .flt{margin:-4px 0 9px;font-size:11px;color:#16201e;background:#f3efe2;border:1px solid #d8cba0;border-radius:5px;padding:5px 9px}
+    .flt b{color:#7a5a12}
     table{width:100%;border-collapse:collapse;font-size:${short?"12px":"10px"}}
     th{background:#0f5c4d;color:#fff;padding:6px 5px;text-align:center;font-size:${short?"11px":"9.5px"};text-transform:uppercase;letter-spacing:.3px}
     td{padding:${short?"7px 6px":"5px"};text-align:center;border-bottom:1px solid #e7ece9;vertical-align:middle}
@@ -1786,8 +1806,9 @@ function printWithImages(mode){
     <button class="noprint" onclick="window.print()">Print / Save as PDF</button>
     <div class="head">
       <div class="l">${logo?`<img class="logo" src="${logo}" alt="">`:""}<div><div class="ttl">Stock Availability Report</div>${partyName?`<div class="party">Party: ${esc(partyName)}</div>`:""}</div></div>
-      <div class="r"><div>Generated: <b>${dt}</b></div><div>Sales Order: <b>${soMode}</b> &nbsp; Status Display: <b>${stMode}</b></div><div class="sum">${results.length} items &nbsp;·&nbsp; total qty ${totQty} &nbsp;·&nbsp; ${avail} available &nbsp;·&nbsp; ${results.length-avail} not available</div></div>
+      <div class="r"><div>Generated: <b>${dt}</b></div><div>Sales Order: <b>${soMode}</b> &nbsp; Status Display: <b>${stMode}</b></div><div class="sum">${R.length} items${filt?` <span style="font-weight:400">(of ${results.length})</span>`:""} &nbsp;·&nbsp; total qty ${totQty} &nbsp;·&nbsp; ${avail} available &nbsp;·&nbsp; ${R.length-avail} not available</div></div>
     </div>
+    ${filt?`<div class="flt"><b>Filtered:</b> ${esc(filt)}</div>`:""}
     <table>
       <thead>${thead}</thead>
       <tbody>${rows}</tbody>
