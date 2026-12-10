@@ -108,8 +108,8 @@ textarea#orderInput:focus{border-color:var(--teal-l);box-shadow:0 0 0 3px rgba(2
 .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 
 /* summary */
-.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
-@media(max-width:720px){.summary{grid-template-columns:repeat(2,1fr)}}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:720px){.summary{grid-template-columns:repeat(2,1fr)}.summary>.stat:last-child:nth-child(odd){grid-column:1/-1}}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;box-shadow:var(--shadow)}
 .stat .n{font-family:var(--disp);font-size:28px;font-weight:600;line-height:1;letter-spacing:-1px}
 .stat .l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
@@ -424,6 +424,84 @@ td.name{min-width:170px;max-width:none}
 .cm-f button:disabled{opacity:.4;cursor:not-allowed}
 .cm-f .cm-clr{background:none;border:none;color:#C9B88A;padding:8px 4px}
 @media print{#colFilterBar,.cm{display:none!important}}
+
+/* ════════════ compact top: slim Step 1 / Step 2 + counts beside ════════════ */
+#emptyState{display:none!important}
+.row-top.ct{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.ct .panel{padding:12px 14px}
+.ct-h{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+.ct-h .kicker{font-size:10px}
+.ct-t{font-family:var(--disp);font-size:15px;font-weight:600;color:#F1E3BC}
+input.slim{width:100%;height:36px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;font-size:13.5px;background:var(--surface2);color:var(--ink);outline:none}
+input.slim:focus{border-color:#C9A84C;box-shadow:0 0 0 3px rgba(212,175,85,.16)}
+#inputZone{margin-top:9px}
+.ct textarea#orderInput{min-height:96px;height:110px;font-size:13px;padding:9px 12px}
+.ct .io-help{font-size:11px;margin-top:5px}
+.ct .btn-row{margin-top:9px;gap:7px}
+#loadedBar{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:7px 10px;border:1px solid rgba(201,168,76,.3);border-radius:9px;background:#12110D;font-size:13px;color:var(--ink2)}
+#loadedBar b{color:#E9CD7A}
+#loadedBar .lb-ok{color:#58D68D;font-weight:800}
+#loadedBar #loadedTxt{margin-right:auto}
+.s2col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ct .controls{gap:16px;align-items:center}
+.ct .ctl label{font-size:10px;margin-bottom:5px}
+.ct .seg button{padding:5px 13px;font-size:12px}
+.ct-hint{max-width:none!important;margin:0!important;font-size:11px!important;flex:1 1 220px}
+.s2col .summary{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+.s2col .summary:empty{display:none}
+.s2col .stat{padding:8px 10px}
+.s2col .stat .n{font-size:22px}
+.s2col .stat .l{font-size:9.5px;letter-spacing:.06em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:960px){.row-top.ct{grid-template-columns:1fr}}
+@media(max-width:560px){.s2col .summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ════════════ row tools ════════════ */
+td.sr .srw{display:inline-flex;align-items:center;gap:4px}
+td.sr .rh{cursor:grab;color:#6F6756;font-size:13px;letter-spacing:-2px;padding:2px 3px;touch-action:none;user-select:none}
+td.sr .rh:hover{color:#E2C766}
+td.sr .srn{min-width:18px;text-align:right}
+td.sr .rmbtn{border:1px solid transparent;background:none;color:#8F866F;border-radius:6px;width:24px;height:22px;line-height:1;font-size:15px;cursor:pointer;padding:0}
+tr:hover td.sr .rmbtn,td.sr .rmbtn:focus{border-color:rgba(201,168,76,.45);color:#E9CD7A}
+@media(hover:none){td.sr .rmbtn{border-color:rgba(201,168,76,.35);color:#E9CD7A}}
+tr.dragging td{opacity:.45}
+.dropline{position:fixed;height:3px;background:#E2C766;box-shadow:0 0 8px rgba(226,199,102,.7);z-index:450;pointer-events:none;display:none}
+tbody tr.flash td{animation:rowflash 1.6s}
+@keyframes rowflash{0%,40%{background:rgba(226,199,102,.22)}}
+.rowmenu{position:fixed;z-index:420;width:220px;background:#121418;border:1px solid rgba(201,168,76,.55);border-radius:11px;box-shadow:0 18px 44px -10px rgba(0,0,0,.85);padding:5px;display:flex;flex-direction:column}
+.rowmenu .rmh{padding:6px 9px 7px;font-size:11px;font-weight:800;color:#E9CD7A;letter-spacing:.4px;border-bottom:1px solid rgba(201,168,76,.18);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowmenu button{text-align:left;background:none;border:none;color:var(--ink2);font:inherit;font-size:13px;padding:8px 9px;border-radius:7px;cursor:pointer}
+.rowmenu button:hover:not(:disabled){background:#1C1F26;color:#F1D58A}
+.rowmenu button:disabled{opacity:.35;cursor:default}
+.rowmenu button.del{color:#FF8F84}
+tr.draft td{background:#1A1710!important}
+tr.draft td.dr-td{padding:7px 8px}
+.dr{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.dr-plus{color:#E2C766;font-weight:800}
+.dr-h{font-size:11.5px;font-weight:700;color:#C9B88A;white-space:nowrap}
+.dr-code{flex:0 1 340px;min-width:180px;height:34px;border:1.5px solid #C9A84C;border-radius:8px;background:#0C0E11;color:#F5EEDC;padding:0 10px;font-family:var(--mono);font-size:13px;text-transform:uppercase;outline:none}
+.dr-code::placeholder{text-transform:none;font-family:inherit;color:#7A7262}
+.dr-ql{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.dr-qty{width:64px;height:34px;border:1px solid var(--line2);border-radius:8px;background:#0C0E11;color:#F5EEDC;text-align:center;font-weight:700}
+.codedrop{position:fixed;z-index:430;background:#121418;border:1px solid rgba(201,168,76,.55);border-radius:12px;box-shadow:0 20px 50px -10px rgba(0,0,0,.88);overflow:auto;padding:4px}
+.codedrop.up{display:flex;flex-direction:column-reverse}
+.codedrop.up>*{flex-shrink:0}
+.cd-it{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:9px;cursor:pointer}
+.cd-it.hl,.cd-it:hover{background:#1E1A12}
+.cd-img{width:48px;height:48px;border-radius:7px;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cd-img img{width:100%;height:100%;object-fit:contain}
+.cd-tx{min-width:0;flex:1}
+.cd-code{font-family:var(--mono);font-weight:700;color:#E9CD7A;font-size:13px}
+.cd-on{font-family:inherit;font-size:10px;font-weight:700;color:#111;background:#E2C766;border-radius:99px;padding:1px 7px;margin-left:4px}
+.cd-nm{font-size:11.5px;color:#D6CCB4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.cd-mt{display:flex;gap:9px;align-items:center;font-size:11.5px;color:#A99F88;margin-top:2px}
+.cd-st{font-weight:800;border-radius:6px;padding:0 6px}
+.cd-st.ok{background:rgba(46,160,100,.2);color:#58D68D}.cd-st.no{background:rgba(220,80,70,.18);color:#FF8F84}
+.cd-none{padding:12px;font-size:12.5px;color:#A99F88;font-style:italic}
+@media print{.rowmenu,.codedrop,.dropline,tr.draft{display:none!important}}
+/* phones: keep only SR# + CODE pinned so the rest of the row has room; rows are moved with ⋯ (no drag on a small screen) */
+@media(max-width:700px){
+  #resTable .fz2{position:static!important;box-shadow:none!important;border-right:none}
+  td.sr .rh{display:none}
+}
 </style>
 </head>
 <body>
@@ -447,58 +525,55 @@ td.name{min-width:170px;max-width:none}
 <main>
   <!-- ============ CHECK STOCK ============ -->
   <section class="view active" id="view-check">
-    <div class="row-top" style="margin-bottom:18px">
-      <div class="panel">
-        <div class="panel-h"><div><div class="kicker">Step 1</div><h2>Enter items to check</h2></div></div>
-        <div class="panel-b">
-          <div style="margin-bottom:14px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px">
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:7px">Party / Customer name <span style="font-weight:600;text-transform:none;letter-spacing:0">(optional — shown on exports)</span></label>
-              <input id="partyName" type="text" autocomplete="off" placeholder="e.g. Sharma Sanitary, Indore" style="width:100%;border:1px solid var(--line2);border-radius:9px;padding:10px 13px;font-size:14px;background:var(--surface2);color:var(--ink);outline:none;transition:.15s">
-            </div>
-            <div>
-              <label style="display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:7px">Quote / Ref No. <span style="font-weight:600;text-transform:none;letter-spacing:0">(optional)</span></label>
-              <input id="quoteNo" type="text" autocomplete="off" placeholder="e.g. GBW-260924-04" style="width:100%;border:1px solid var(--line2);border-radius:9px;padding:10px 13px;font-size:14px;background:var(--surface2);color:var(--ink);outline:none;transition:.15s;font-family:var(--mono)">
-            </div>
-          </div>
-          <textarea id="orderInput" spellcheck="false" placeholder="Paste item code &amp; quantity, one per line:&#10;&#10;ALD-CHR-079N	60&#10;ACN-CHR-1121N	5&#10;BSH-BGP-1771, 12"></textarea>
-          <p class="io-help">One item per line as <code>CODE &nbsp;QTY</code>. Separator can be a <b>Tab</b> (paste straight from Excel), comma, or space. If quantity is omitted it defaults to <code>1</code>.</p>
+    <div class="row-top ct">
+      <div class="panel s1">
+        <div class="ct-h"><span class="kicker">Step 1</span><span class="ct-t">Items to check</span></div>
+        <input id="partyName" class="slim" type="text" autocomplete="off" placeholder="Customer / party name (optional — shown on exports)">
+        <div id="inputZone">
+          <textarea id="orderInput" spellcheck="false" placeholder="Paste item code &amp; quantity, one per line:&#10;ALD-CHR-079N	60&#10;ACN-CHR-1121N	5&#10;BSH-BGP-1771, 12"></textarea>
+          <p class="io-help">One item per line as <code>CODE &nbsp;QTY</code> — Tab (straight from Excel), comma or space. No qty = <code>1</code>. The same code twice is added up.</p>
           <div class="btn-row">
-            <button class="btn primary" id="btnCheck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Check Availability</button>
-            <button class="btn" id="btnUploadOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload list (Excel/CSV)</button>
-            <button class="btn ghost" id="btnClear">Clear</button>
-            <button class="btn ghost" id="btnSample">Load sample</button>
+            <button class="btn primary sm" id="btnCheck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Check Availability</button>
+            <button class="btn sm" id="btnUploadOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload list</button>
+            <button class="btn ghost sm" id="btnClear">Clear</button>
+            <button class="btn ghost sm" id="btnSample">Load sample</button>
+            <button class="btn ghost sm" id="btnBackToList" style="display:none">Cancel — keep the list</button>
           </div>
         </div>
+        <div id="loadedBar" style="display:none">
+          <span class="lb-ok">✓</span><span id="loadedTxt"></span>
+          <button class="btn sm" id="btnEditList" title="Show the code list to change it, then check again">✎ Edit list</button>
+          <button class="btn sm" id="btnAddEnd" title="Add one more product at the end">＋ Add product</button>
+          <button class="btn ghost sm" id="btnNewCheck" title="Start a new list">New check</button>
+        </div>
       </div>
-      <div class="panel">
-        <div class="panel-h"><div><div class="kicker">Step 2</div><h2>Calculation mode</h2></div></div>
-        <div class="panel-b">
+      <div class="s2col">
+        <div class="panel s2">
+          <div class="ct-h"><span class="kicker">Step 2</span><span class="ct-t">Calculation mode</span></div>
           <div class="controls">
-            <div class="ctl">
+            <div class="ctl" title="ON deducts the line quantity from pending sales orders before netting stock. OFF nets against existing pending orders only.">
               <label>Sales Order</label>
               <div class="seg" id="segSales">
                 <button data-v="ON">ON</button>
                 <button data-v="OFF" class="on">OFF</button>
               </div>
-              <p class="hint"><b>ON</b> deducts the line quantity from pending sales orders before netting stock. <b>OFF</b> nets against existing pending orders only.</p>
             </div>
-            <div class="ctl">
+            <div class="ctl" title="Mirrors the STATUS DISPLAY control from your sheet. Availability is judged against GBW Stock vs ordered qty.">
               <label>Status Display</label>
               <div class="seg urgent" id="segStatus">
                 <button data-v="URGENT" class="on">URGENT</button>
                 <button data-v="ACTUAL">ACTUAL</button>
               </div>
-              <p class="hint">Mirrors the <b>STATUS DISPLAY</b> control from your sheet. Availability is judged against <b>GBW Stock</b> vs ordered qty.</p>
             </div>
+            <p class="hint ct-hint"><b>ON</b> takes each line's qty off pending orders first · Availability = <b>GBW Stock</b> vs ordered qty</p>
           </div>
         </div>
+        <div class="summary" id="summary"></div>
       </div>
     </div>
 
     <div id="resultsArea" style="display:none">
-      <div id="partyCaption" style="display:none;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:12px"></div>
-      <div class="summary" id="summary"></div>
+      <div id="partyCaption" style="display:none"></div>
       <div class="rtoolbar">
         <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="resSearch" placeholder="Filter by code, name, brand or colour…"></div>
         <div class="filterseg" id="resFilter">
@@ -1360,7 +1435,8 @@ function runCheck(){
   results=orders.map((o,i)=>{ const r=compute(o[0],o[1]); r.sr=i+1; r.override=overrides[String(o[0]).trim().toUpperCase()]||null; return r; });
   $("#emptyState").style.display="none";
   $("#resultsArea").style.display="block";
-  const pc=$("#partyCaption"); if(partyName){ pc.style.display="block"; pc.textContent="Party: "+partyName; } else { pc.style.display="none"; }
+  DRAFT=null; showLoaded(true);
+  const pc=$("#partyCaption"); if(partyName){ pc.style.display="none"; pc.textContent="Party: "+partyName; } else { pc.style.display="none"; }
   renderSummary(); renderTable();
   const notFound=results.filter(r=>!r.found).length;
   if(notFound) toast(notFound+" code"+(notFound>1?"s":"")+" not found in master catalogue","warn");
@@ -1376,7 +1452,7 @@ function renderSummary(){
   const totQty=results.reduce((s,r)=>s+(+r.qty||0),0);
   $("#summary").innerHTML=`
     <div class="stat tot"><div class="n">${tot}</div><div class="l">Line items</div></div>
-    <div class="stat"><div class="n">${fmtN(totQty)}</div><div class="l">Total order qty</div></div>
+    <div class="stat"><div class="n">${fmtN(totQty)}</div><div class="l">Total qty</div></div>
     <div class="stat ok"><div class="n">${ok}</div><div class="l">Available</div></div>
     <div class="stat no"><div class="n">${tot-ok}</div><div class="l">Not available</div></div>
     <div class="stat"><div class="n">${results.filter(r=>!r.found).length}</div><div class="l">Not in master</div></div>`;
@@ -1410,7 +1486,7 @@ function renderTable(){
   const rows=screenRows(true), k=sortKey, dir=sortDir;
   renderFilterBar(rows.afterFilters);
   const body=$("#resBody");
-  if(!rows.length){ body.innerHTML=`<tr><td colspan="14" class="empty" style="padding:40px">No rows match this filter.</td></tr>`;
+  if(!rows.length && !DRAFT){ body.innerHTML=`<tr><td colspan="14" class="empty" style="padding:40px">No rows match this filter.</td></tr>`;
     $$("#resTable thead th").forEach(th=>th.classList.toggle("filtered",!!(th.dataset.k&&colFilters[th.dataset.k]))); return; }
   body.innerHTML=rows.map(r=>{
     const eff=effStatus(r); const okp=eff==="AVAILABLE"; const manual=!!r.override;
@@ -1419,8 +1495,8 @@ function renderTable(){
     const mslCls = r.msl==="NOT IN MSL" ? "msl-no" : "msl-ok";
     const pend = r.pend<0 ? `<span class="neg">${fmtN(r.pend)}</span>` : fmtN(r.pend);
     const net  = r.net<0 ? `<span class="neg">${fmtN(r.net)}</span>` : fmtN(r.net);
-    return `<tr class="${okp?"":"rowno"}">
-      <td class="num sr fz fz0">${r.sr}</td>
+    return `<tr class="${okp?"":"rowno"}" data-sr="${r.sr}" data-code="${esc(UP(r.code))}">
+      <td class="num sr fz fz0"><span class="srw"><span class="rh" data-sr="${r.sr}" title="Drag to move this row">⋮⋮</span><span class="srn">${r.sr}</span><button class="rmbtn" data-sr="${r.sr}" title="Add a product above / below, move or remove" aria-label="Row options">⋯</button></span></td>
       <td class="code fz fz1">${esc(r.code)}</td>
       <td class="num fz fz2">${fmtN(r.qty)}</td>
       <td><select class="statussel ${okp?"ok":"no"}${manual?" manual":""}" data-sr="${r.sr}" title="${manual?"Manually set — pick Auto to revert":"Computed from stock — change to override"}">
@@ -1440,9 +1516,203 @@ function renderTable(){
       <td class="${mslCls}">${esc(r.msl)}</td>
     </tr>`;
   }).join("");
+  if(DRAFT){                                        // the row where a new product is being typed
+    const dr='<tr class="draft"><td class="num sr fz fz0"><span class="dr-plus">＋</span></td><td colspan="13" class="dr-td"><div class="dr">'
+      +'<span class="dr-h">'+(DRAFT.where==="end"?"New product at the end":"New product "+DRAFT.where+" "+esc(DRAFT.ref))+'</span>'
+      +'<input class="dr-code" placeholder="Type a code or product name…" autocomplete="off" spellcheck="false" autocapitalize="characters">'
+      +'<label class="dr-ql">Qty <input class="dr-qty" type="number" min="1" step="1" value="1" inputmode="numeric"></label>'
+      +'<button class="btn primary sm dr-ok">Add</button><button class="btn ghost sm dr-x">Cancel</button></div></td></tr>';
+    const trs=[...body.querySelectorAll("tr[data-sr]")];
+    const ref=(DRAFT.at<results.length && sortKey==="sr" && sortDir===1) ? trs.find(t=>+t.dataset.sr===results[DRAFT.at].sr) : null;
+    if(ref) ref.insertAdjacentHTML("beforebegin",dr);
+    else if(sortKey==="sr" && sortDir===1) body.insertAdjacentHTML("beforeend",dr);
+    else body.insertAdjacentHTML("afterbegin",dr);
+  }
   $$("#resTable thead th").forEach(th=>{ th.classList.toggle("sorted",th.dataset.k===k); th.classList.toggle("filtered",!!(th.dataset.k&&colFilters[th.dataset.k]));
     const ar=th.querySelector(".ar"); if(ar)ar.textContent=dir>0?"▲":"▼"; });
   syncFreeze();
+}
+
+/* ---------- compact Step 1: the code list folds away once checked ---------- */
+let DRAFT=null;                                   // a product being added: {at: index in results, where: "above"|"below"|"end", ref: code}
+function showLoaded(on){
+  const has=results.length>0;
+  $("#inputZone").style.display = on&&has ? "none" : "block";
+  $("#loadedBar").style.display = on&&has ? "flex" : "none";
+  $("#btnBackToList").style.display = (!on && has) ? "" : "none";
+  if(has){ const q=results.reduce((a,r)=>a+(+r.qty||0),0); $("#loadedTxt").innerHTML='<b>'+results.length+'</b> item'+(results.length===1?'':'s')+' checked · total qty <b>'+fmtN(q)+'</b>'; }
+}
+function syncOrderText(){ $("#orderInput").value=results.map(r=>r.code+"\t"+r.qty).join("\n"); }
+function renumber(){ results.forEach((r,i)=>r.sr=i+1); }
+function afterListChange(){ renumber(); syncOrderText(); renderSummary(); renderTable(); showLoaded(true); }
+
+/* ---------- row tools: add a product above / below, move, remove ---------- */
+function rowIndexBySr(sr){ return results.findIndex(r=>r.sr===sr); }
+function startDraft(at, where, ref){
+  closeRowMenu();
+  DRAFT={at:Math.max(0,Math.min(at,results.length)), where:where, ref:ref||""};
+  renderTable();
+  const inp=$("#resBody .dr-code"); if(inp){ inp.focus(); inp.scrollIntoView({block:"nearest"}); }
+}
+function cancelDraft(){ DRAFT=null; hideCodeDrop(); renderTable(); }
+function commitDraft(code){
+  if(!DRAFT) return;
+  const key=UP(code); const C=IDX.code||{};
+  if(!key){ toast("Type a product code","warn"); return; }
+  if(!(key in C)){ toast("“"+code+"” is not in the master catalogue","warn"); return; }
+  const qIn=$("#resBody .dr-qty"); let qty=Math.round(num(qIn?qIn.value:1,1)); if(!(qty>0)) qty=1;
+  const exist=results.find(r=>UP(r.code)===key);
+  hideCodeDrop();
+  if(exist){
+    const n=compute(exist.code, (+exist.qty||0)+qty); n.sr=exist.sr; n.override=exist.override||null;
+    results[results.indexOf(exist)]=n; DRAFT=null; afterListChange(); flashRow(key);
+    toast(key+" was already on the list (#"+n.sr+") — qty is now "+fmtN(n.qty),"ok"); return;
+  }
+  const r=compute(key, qty); r.override=overrides[key]||null;
+  results.splice(DRAFT.at,0,r); DRAFT=null; afterListChange(); flashRow(key);
+  toast("＋ "+key+" added (qty "+qty+")","ok");
+}
+function flashRow(key){ const tr=[...document.querySelectorAll("#resBody tr[data-code]")].find(t=>t.dataset.code===key); if(tr){ tr.classList.add("flash"); tr.scrollIntoView({block:"nearest"}); setTimeout(()=>tr.classList.remove("flash"),1600); } }
+function moveRow(sr,d){
+  const i=rowIndexBySr(sr), j=i+d; if(i<0||j<0||j>=results.length) return;
+  const t=results[i]; results[i]=results[j]; results[j]=t; afterListChange();
+  if(!(sortKey==="sr"&&sortDir===1)) toast("Moved — sort by SR# to see the list order","");
+}
+function removeRow(sr){
+  const i=rowIndexBySr(sr); if(i<0) return; const code=results[i].code;
+  results.splice(i,1);
+  if(!results.length){ $("#btnNewCheck").click(); toast("List is empty",""); return; }
+  afterListChange(); toast("Removed "+code,"");
+}
+let RM=null;
+function closeRowMenu(){ if(RM){ RM.remove(); RM=null; document.removeEventListener("mousedown",rmOutside,true); document.removeEventListener("touchstart",rmOutside,true); } }
+function rmOutside(e){ if(RM && !RM.contains(e.target) && !e.target.closest(".rmbtn")) closeRowMenu(); }
+function openRowMenu(btn){
+  const sr=+btn.dataset.sr; if(RM && RM.dataset.sr==String(sr)){ closeRowMenu(); return; }
+  closeRowMenu();
+  const i=rowIndexBySr(sr); if(i<0) return; const code=results[i].code;
+  const m=document.createElement("div"); m.className="rowmenu"; m.dataset.sr=sr;
+  m.innerHTML='<div class="rmh">#'+sr+' · '+esc(code)+'</div>'
+    +'<button data-a="above">＋ Add product above</button><button data-a="below">＋ Add product below</button>'
+    +'<button data-a="up"'+(i===0?' disabled':'')+'>↑ Move up</button><button data-a="down"'+(i===results.length-1?' disabled':'')+'>↓ Move down</button>'
+    +'<button data-a="del" class="del">✕ Remove this row</button>';
+  document.body.appendChild(m); RM=m; RM._t0=Date.now();
+  const r=btn.getBoundingClientRect(), W=220, H=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(r.right+4, innerWidth-W-8))+"px";
+  m.style.top=Math.max(8, Math.min(r.top, innerHeight-H-8))+"px";
+  m.onclick=e=>{ const b=e.target.closest("button[data-a]"); if(!b||b.disabled) return; const a=b.dataset.a; closeRowMenu();
+    const k=rowIndexBySr(sr);
+    if(a==="above") startDraft(k,"above",code); else if(a==="below") startDraft(k+1,"below",code);
+    else if(a==="up") moveRow(sr,-1); else if(a==="down") moveRow(sr,1); else if(a==="del") removeRow(sr); };
+  setTimeout(()=>{ document.addEventListener("mousedown",rmOutside,true); document.addEventListener("touchstart",rmOutside,true); },0);
+}
+/* drag ⋮⋮ to change the order (in SR# order view) */
+let DRG=null;
+function dragStart(e, h){
+  if(!(sortKey==="sr"&&sortDir===1)){ toast("Sort by SR# (tap the SR# header) to drag rows","warn"); return; }
+  const tr=h.closest("tr"); if(!tr) return;
+  e.preventDefault();
+  DRG={sr:+h.dataset.sr, tr:tr, line:document.createElement("div"), target:null, after:false};
+  DRG.line.className="dropline"; document.body.appendChild(DRG.line);
+  tr.classList.add("dragging");
+  document.addEventListener("pointermove",dragMove); document.addEventListener("pointerup",dragEnd,{once:true}); document.addEventListener("pointercancel",dragEnd,{once:true});
+}
+function dragMove(e){
+  if(!DRG) return;
+  const el=document.elementFromPoint(e.clientX,e.clientY); const tr=el&&el.closest&&el.closest("#resBody tr[data-sr]");
+  const tw=document.querySelector("#resultsArea .tablewrap"); if(tw){ const b=tw.getBoundingClientRect(); if(e.clientY<b.top+40) tw.scrollTop-=12; else if(e.clientY>b.bottom-40) tw.scrollTop+=12; }
+  if(!tr){ DRG.line.style.display="none"; DRG.target=null; return; }
+  const r=tr.getBoundingClientRect(), after=e.clientY>r.top+r.height/2, w=tw?tw.getBoundingClientRect():r;
+  DRG.target=+tr.dataset.sr; DRG.after=after;
+  Object.assign(DRG.line.style,{display:"block",left:w.left+"px",width:w.width+"px",top:((after?r.bottom:r.top)-1)+"px"});
+}
+function dragEnd(){
+  document.removeEventListener("pointermove",dragMove);
+  if(!DRG) return; const d=DRG; DRG=null; d.line.remove(); d.tr.classList.remove("dragging");
+  if(d.target==null || d.target===d.sr) return;
+  const from=rowIndexBySr(d.sr); const item=results[from]; results.splice(from,1);
+  let to=rowIndexBySr(d.target); if(to<0) return; if(d.after) to++;
+  results.splice(to,0,item); afterListChange(); flashRow(UP(item.code));
+}
+
+/* ---------- product drop-down for the new row (like the quotation app) ---------- */
+let CODE_LIST=null, CODE_LIST_SRC=null;
+function codeList(){ const C=IDX.code||{}; if(CODE_LIST_SRC!==C){ CODE_LIST=Object.keys(C); CODE_LIST_SRC=C; } return CODE_LIST; }
+function codeName(k){ const v=(IDX.code||{})[k]; return Array.isArray(v)?String(v[0]||""):String(v||""); }
+function codeMrp(k){ const v=(IDX.code||{})[k]; return Array.isArray(v)?num(v[1],0):0; }
+function searchCodes(q){
+  q=UP(q); if(!q) return [];
+  const qn=q.replace(/[\s-]+/g,""), toks=q.split(/\s+/).filter(Boolean), out=[];
+  const L=codeList();
+  for(let i=0;i<L.length;i++){
+    const k=L[i]; let sc=-1;
+    if(k===q) sc=0; else if(k.startsWith(q)) sc=1;
+    else if(k.includes(q)) sc=2;
+    else if(qn.length>=3 && k.replace(/-/g,"").includes(qn)) sc=3;
+    else if(toks.length && toks.every(t=>codeName(k).toUpperCase().includes(t))) sc=4;
+    if(sc>=0){ out.push([sc,k]); }
+  }
+  out.sort((a,b)=>a[0]-b[0]||a[1].length-b[1].length||a[1].localeCompare(b[1]));
+  return out.slice(0,40).map(x=>x[1]);
+}
+let CD=null;
+function hideCodeDrop(){ if(CD){ CD.el.remove(); CD=null; } }
+function showCodeDrop(inp){
+  const q=inp.value.trim();
+  if(!q){ hideCodeDrop(); return; }
+  const hits=searchCodes(q);
+  if(!CD){ const el=document.createElement("div"); el.className="codedrop"; document.body.appendChild(el); CD={el:el, i:0, hits:[]};
+    el.addEventListener("mousedown",e=>e.preventDefault());
+    el.addEventListener("click",e=>{ const it=e.target.closest("[data-pick]"); if(it) commitDraft(it.dataset.pick); }); }
+  CD.hits=hits; CD.i=0; CD.inp=inp;
+  const G_=IDX.gbw||{};
+  CD.el.innerHTML = hits.length ? hits.map((k,n)=>{ const iu=imgUrlOf({code:k}); const st=num(G_[k],0); const onList=results.some(r=>UP(r.code)===k);
+      return '<div class="cd-it'+(n===0?' hl':'')+'" data-pick="'+esc(k)+'">'
+        +'<div class="cd-img">'+(iu?'<img src="'+esc(imgProxy(iu,120))+'" referrerpolicy="no-referrer" alt="" onerror="this.onerror=null;this.src=\''+esc(iu)+'\'">':'')+'</div>'
+        +'<div class="cd-tx"><div class="cd-code">'+esc(k)+(onList?' <span class="cd-on">on list</span>':'')+'</div><div class="cd-nm">'+esc(codeName(k)||"—")+'</div>'
+        +'<div class="cd-mt">'+(codeMrp(k)?'MRP ₹'+codeMrp(k).toLocaleString("en-IN"):'')+'<span class="cd-st '+(st>0?'ok':'no')+'">'+(st>0?'✓ '+fmtN(st):'✗ 0')+'</span></div></div></div>'; }).join("")
+    : '<div class="cd-none">No product found for “'+esc(q)+'”</div>';
+  placeCodeDrop();
+}
+function placeCodeDrop(){
+  if(!CD||!CD.inp) return;
+  const r=CD.inp.getBoundingClientRect(), vv=window.visualViewport, vTop=vv?vv.offsetTop:0, vH=vv?vv.height:innerHeight;
+  const W=Math.min(460, innerWidth-12); CD.el.style.width=W+"px"; CD.el.style.left=Math.max(6,Math.min(r.left, innerWidth-W-6))+"px";
+  const below=vTop+vH-r.bottom-10, above=r.top-vTop-10, up=below<200&&above>below;
+  CD.el.classList.toggle("up",up);
+  CD.el.style.maxHeight=Math.max(120,Math.min(380, up?above:below))+"px";
+  if(up){ CD.el.style.top="auto"; CD.el.style.bottom=(innerHeight-r.top+4)+"px"; } else { CD.el.style.bottom="auto"; CD.el.style.top=(r.bottom+4)+"px"; }
+}
+function moveCodeDrop(d){
+  if(!CD||!CD.hits.length) return; if(CD.el.classList.contains("up")) d=-d;
+  const its=CD.el.querySelectorAll(".cd-it"); its[CD.i].classList.remove("hl");
+  CD.i=(CD.i+d+its.length)%its.length; its[CD.i].classList.add("hl"); its[CD.i].scrollIntoView({block:"nearest"});
+}
+window.addEventListener("resize",()=>{ placeCodeDrop(); closeRowMenu(); });
+document.addEventListener("scroll",e=>{ if(CD) placeCodeDrop(); if(RM && Date.now()-RM._t0>400 && !RM.contains(e.target)) closeRowMenu(); },true);
+function wireTableTools(){
+  const tb=$("#resBody");
+  tb.addEventListener("click",e=>{
+    const mb=e.target.closest(".rmbtn"); if(mb){ e.stopPropagation(); openRowMenu(mb); return; }
+    if(e.target.closest(".dr-x")){ cancelDraft(); return; }
+    if(e.target.closest(".dr-ok")){ const inp=$("#resBody .dr-code"); const v=UP(inp&&inp.value); if(CD&&CD.hits.length&&!(v in (IDX.code||{}))) commitDraft(CD.hits[CD.i]); else commitDraft(v); }
+  });
+  tb.addEventListener("pointerdown",e=>{ const h=e.target.closest(".rh"); if(h) dragStart(e,h); });
+  tb.addEventListener("input",e=>{ if(e.target.classList.contains("dr-code")){ const t=e.target; clearTimeout(t._t); t._t=setTimeout(()=>showCodeDrop(t),120); } });
+  tb.addEventListener("keydown",e=>{
+    const t=e.target;
+    if(t.classList.contains("dr-code")){
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); moveCodeDrop(e.key==="ArrowDown"?1:-1); }
+      else if(e.key==="Enter"){ e.preventDefault(); clearTimeout(t._t); const v=UP(t.value);
+        if(v in (IDX.code||{})) commitDraft(v); else { if(!CD) showCodeDrop(t); if(CD&&CD.hits.length) commitDraft(CD.hits[CD.i]); else toast(v?"No product found for “"+v+"”":"Type a product code","warn"); } }
+      else if(e.key==="Escape"){ e.preventDefault(); cancelDraft(); }
+      else if(e.key==="Tab" && !e.shiftKey){ hideCodeDrop(); }
+    } else if(t.classList.contains("dr-qty")){
+      if(e.key==="Enter"){ e.preventDefault(); const inp=$("#resBody .dr-code"); const v=UP(inp&&inp.value); if(v in (IDX.code||{})) commitDraft(v); else if(CD&&CD.hits.length) commitDraft(CD.hits[CD.i]); else inp&&inp.focus(); }
+      else if(e.key==="Escape"){ e.preventDefault(); cancelDraft(); }
+    }
+  });
+  tb.addEventListener("focusout",e=>{ if(e.target.classList.contains("dr-code")) setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.classList&&a.classList.contains("dr-code"))) hideCodeDrop(); },150); });
 }
 
 /* ---------- header filters (like Excel): tap a column name → sort, or tick the values to show ---------- */
@@ -2424,7 +2694,7 @@ function lbRows(){
   return [...document.querySelectorAll("#resBody tr")].map(tr=>{
     const im=tr.querySelector(".imgcell img"); if(!im) return null;
     const td=tr.children, sel=tr.querySelector(".statussel");
-    return {img:im, full:im.getAttribute("data-full")||im.src, thumb:im.src, sr:(td[0]||{}).textContent||"", code:(td[1]||{}).textContent||"",
+    return {img:im, full:im.getAttribute("data-full")||im.src, thumb:im.src, sr:((td[0]&&td[0].querySelector(".srn"))||td[0]||{}).textContent||"", code:(td[1]||{}).textContent||"",
             qty:(td[2]||{}).textContent||"", name:(tr.querySelector("td.name")||{}).textContent||"", ok:!!(sel&&sel.classList.contains("ok"))};
   }).filter(Boolean);
 }
@@ -2483,12 +2753,15 @@ function bind(){
   $("#segStatus").onclick=e=>{ const b=e.target.closest("button"); if(!b)return; statusDisplay=b.dataset.v;
     $$("#segStatus button").forEach(x=>x.classList.toggle("on",x===b)); if(results.length){runCheck();} };
   $("#btnCheck").onclick=runCheck;
-  $("#btnClear").onclick=()=>{ $("#orderInput").value=""; results=[]; $("#resultsArea").style.display="none"; $("#emptyState").style.display="block"; };
+  $("#btnClear").onclick=()=>{ $("#orderInput").value=""; if(!results.length){ $("#resultsArea").style.display="none"; } };
+  $("#btnEditList").onclick=()=>{ syncOrderText(); showLoaded(false); const t=$("#orderInput"); t.focus(); t.setSelectionRange(t.value.length,t.value.length); };
+  $("#btnBackToList").onclick=()=>{ showLoaded(true); };
+  $("#btnNewCheck").onclick=()=>{ results=[]; DRAFT=null; colFilters={}; $("#orderInput").value=""; $("#summary").innerHTML=""; $("#resultsArea").style.display="none"; showLoaded(false); $("#orderInput").focus(); };
+  $("#btnAddEnd").onclick=()=>{ startDraft(results.length, "end"); };
   $("#btnSample").onclick=()=>{ $("#orderInput").value="ALD-CHR-079N\t60\nACN-CHR-1121N\t5\nAKP-CHR-35721P\t3\nACP-BCH-5032505M\t2\nNON-EXISTENT-CODE\t10"; };
   $("#btnExportXlsx").onclick=exportXlsx; $("#btnExportCsv").onclick=exportCsv; $("#btnPrint").onclick=()=>window.print();
   $("#btnPrintImg").onclick=()=>printWithImages("detailed");
-  $("#partyName").oninput=e=>{ partyName=e.target.value.trim(); if(results.length){ const pc=$("#partyCaption"); if(partyName){pc.style.display="block";pc.textContent="Party: "+partyName;}else{pc.style.display="none";} } };
-  $("#quoteNo").oninput=e=>{ quoteNo=e.target.value.trim(); };
+  $("#partyName").oninput=e=>{ partyName=e.target.value.trim(); if(results.length){ const pc=$("#partyCaption"); if(partyName){pc.style.display="none";pc.textContent="Party: "+partyName;}else{pc.style.display="none";} } };
   $("#btnPdfDetailed").onclick=()=>printWithImages("detailed");
   const _bti=$("#btnTestImg"); if(_bti) _bti.onclick=async ()=>{
     const box=$("#imgTestBox");
@@ -2525,6 +2798,7 @@ function bind(){
   $("#brandLogoRemove").onclick=async()=>{ DB.brandcfg.logo=null; DB.brandcfg.lw=0; DB.brandcfg.lh=0; await persist("brandcfg"); applyBrandUI(); toast("Using default Grace Bath World logo","ok"); };
   $("#resSearch").oninput=renderTable;
   $("#resBody").addEventListener("click",e=>{ const im=e.target.closest(".imgcell img"); if(im) openLB(im); });
+  wireTableTools();
   $("#resBody").onchange=e=>{ const sel=e.target.closest(".statussel"); if(!sel)return;
     const sr=+sel.dataset.sr; const r=results.find(x=>x.sr===sr); if(!r)return;
     const key=String(r.code).trim().toUpperCase(); const v=sel.value;
