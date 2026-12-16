@@ -1075,6 +1075,9 @@ textarea.c-inp{resize:none;height:72px}
 .sk-t td.sk-name{text-align:left;font-size:12px;color:#C0D4E4;min-width:200px;max-width:300px;line-height:1.35}
 .sk-t td.sk-m{color:#9FB3C4}
 .sk-t td.sk-k{font-family:Consolas,monospace;font-weight:700;color:#7FD1C3;font-size:11px}
+.sk-t td.sk-chk{text-align:center;white-space:nowrap}
+.sk-t .ck{font-size:12.5px;font-variant-numeric:tabular-nums}
+.sk-t .ck0{color:#4ADF90}.sk-t .ckm{color:#FF9B8F}.sk-t .ckp{color:#8FC3FF}
 .sk-t td.sk-rdc{background:linear-gradient(rgba(244,212,138,0.07),rgba(244,212,138,0.07)),var(--ink2)}
 .sk-t input.rd-in{width:62px;padding:4px 4px;text-align:center;background:#FFF6CC;color:#1F3A93;border:1px solid #D9B44A;border-radius:5px;font-family:'Jost',sans-serif;font-size:13px;font-weight:800;-moz-appearance:textfield}
 .sk-t input.rd-in::-webkit-outer-spin-button,.sk-t input.rd-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -2901,6 +2904,7 @@ function syncStockLock(){
 const SKF={f:{}, sort:{k:'', dir:1}, G:[]};
 const SKF_COLS={
   sr:{t:'SR#',n:1,v:r=>r.sr}, code:{t:'Code',v:r=>r.item.code}, qty:{t:'Order Qty',n:1,v:r=>r.item.qty},
+  chk:{t:'Check (RDMS − order)',n:1,v:r=>chkOf(r)},
   status:{t:'Status',v:r=>r.status}, name:{t:'Item Name',v:r=>r.item.desc||r.item.code},
   brand:{t:'Brand',v:r=>r.d.brand||''}, colour:{t:'Colour',v:r=>r.d.colour||''},
   stock:{t:'GBW Stock',n:1,v:r=>r.d.stock==null?0:r.d.stock}, display:{t:'Display',n:1,v:r=>r.d.display==null?0:r.d.display},
@@ -3012,6 +3016,10 @@ function stockRowData(g){
           mvp:L.mvp, msl:L.msl, sdp:sdp, rdms:rd,
           val:(rd && sdp) ? rd*sdp*(1-(Number(S.rdmsDisc)||0)/100) : null};
 }
+/* CHECK = RDMS ORDER − ORDER QTY (a blank RDMS counts as 0): 0 = ordered exactly, − short, + extra */
+function chkOf(r){ const c=r.item.code, rd=(S.rdms && S.rdms[c]!=null) ? S.rdms[c] : 0;   // live — follows the box as you type
+  return (Number(rd)||0) - (Number(r.item.qty)||0); }
+function chkHtml(n){ return '<b class="ck '+(n===0?'ck0':n<0?'ckm':'ckp')+'">'+(n>0?'+':n<0?'−':'')+fmtN(Math.abs(n))+'</b>'; }
 function _rs2(n){ const v=Number(n)||0; return (v<0?'−':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function _nz(n){ return (n===null || n===undefined || isNaN(n)) ? '<span style="color:var(--muted)">0</span>' : fmtN(n); }
 function rdmsDiscTxt(){ const d=Number(S.rdmsDisc)||0; return '(SDP NET − '+(Math.round(d*100)/100)+'%)'; }
@@ -3025,6 +3033,7 @@ function stockCols(G){
     {k:'code', h:'CODE', cls:'sk-s2', td:'sk-s2 sk-code', v:r=>esc(r.item.code)},
     {k:'rdms', h:'RDMS ORDER<small>qty</small>', cls:'sk-rd sk-s3', td:'sk-rdc sk-s3', v:r=>'<input class="rd-in" type="number" inputmode="numeric" min="0" step="1" data-code="'+esc(r.item.code)+'" value="'+(r.d.rdms!=null?r.d.rdms:'')+'" onwheel="this.blur()" aria-label="RDMS order qty for '+esc(r.item.code)+'">'},
     {k:'qty', h:'ORDER QTY', v:r=>'<b style="font-size:12.5px">'+r.item.qty+'</b>'+(r.lines>1?'<div style="font-size:8.5px;font-weight:600;color:var(--gold);margin-top:1px;white-space:nowrap">'+r.lines+' lines clubbed</div>':'')},
+    {k:'chk', h:'CHECK<small>RDMS − order</small>', cls:'sk-chkh', td:'sk-chk', v:r=>chkHtml(chkOf(r))},
     {k:'status', h:'STATUS', v:r=>{
       const ok=r.status==='AVAILABLE', code=esc(r.item.code).replace(/'/g,"\\'");
       return '<button onclick="toggleStockStatus(\''+code+'\')" style="background:'+(ok?'rgba(42,157,96,0.18)':'rgba(224,96,96,0.2)')+';border:1px solid '+(ok?'rgba(42,157,96,0.5)':'rgba(224,96,96,0.5)')+';color:'+(ok?'#4ADF90':'#FF9B8F')+';border-radius:5px;padding:5px 8px;font-family:\'Jost\',sans-serif;font-size:9px;font-weight:700;letter-spacing:.5px;cursor:pointer;white-space:nowrap">'+(ok?'AVAILABLE':'NOT AVAILABLE')+'</button>'
@@ -3056,6 +3065,7 @@ function stockFoot(rows, C){
     if(c.k==='code') return '<td class="sk-s2 sk-tl">TOTAL</td>';
     if(c.k==='rdms') return '<td class="sk-gold sk-s3" id="sk-rd-tot">'+fmtN(rd)+'</td>';
     if(c.k==='qty') return '<td style="font-size:12.5px">'+fmtN(qty)+'</td>';
+    if(c.k==='chk') return '<td class="sk-chk" id="sk-chk-tot">'+chkHtml(rd-qty)+'</td>';
     if(c.k==='status') return '<td style="font-size:10px;color:var(--muted2);font-weight:700">'+rows.length+' line'+(rows.length===1?'':'s')+' shown</td>';
     if(c.k==='val') return '<td class="sk-gold" id="sk-val-tot">'+_rs2(val)+'<small>'+rdmsDiscTxt()+'</small></td>';
     return '<td></td>';
@@ -3070,6 +3080,8 @@ function onRdmsInput(el){
   const C=stockCols(G), vi=C.findIndex(c=>c.k==='val'), rows=stockShownRows(G);
   const tr=el.closest('tr'), g=rows.find(x=>x.item.code===code);
   if(tr && g && vi>=0) tr.children[vi].innerHTML=C[vi].v(g);
+  const ci=C.findIndex(c=>c.k==='chk');
+  if(tr && g && ci>=0) tr.children[ci].innerHTML=C[ci].v(g);
   stockFoot(rows, C);
 }
 function rdmsKey(e){
@@ -5928,6 +5940,7 @@ function buildStockWorkbook(EJ, rows){
   const side=(st,c)=>({style:st, color:{argb:ARGB(c)}});
   const cellB=c=>({left:side('thin',c), right:side('thin',c), top:side('thin',c), bottom:side('thin',c)});
   const INT='#,##0;[Red]-#,##0;0', RS='"₹"#,##0.00';
+  const CHKF='[Blue]+#,##0;[Red]-#,##0;[Color10]0';      // CHECK: + extra (blue) · − short (red) · 0 exact (green)
 
   /* which optional stock columns carry anything */
   const has=k=>rows.some(r=>r.ex[k]!=null && r.ex[k]!=='');
@@ -5937,6 +5950,7 @@ function buildStockWorkbook(EJ, rows){
     {k:'code',   h:'CODE',           w:22},
     {k:'rdms',   h:'RDMS ORDER',     w:17},
     {k:'qty',    h:'ORDER QTY',      w:10.5},
+    {k:'chk',    h:'CHECK',          w:9},
     {k:'status', h:'STATUS',         w:17},
     {k:'name',   h:'ITEM NAME',      w:44},
     {k:'brand',  h:'BRAND',          w:10},
@@ -5993,6 +6007,7 @@ function buildStockWorkbook(EJ, rows){
     C.forEach((c,i)=>{
       const cell=row.getCell(i+1);
       let v=V[c.k];
+      if(c.k==='chk') v={formula:'N('+L.rdms+R+')-'+L.qty+R, result:(r.rdms||0)-r.qty};
       if(c.k==='val') v={formula:'IF(OR('+L.rdms+R+'="",'+L.sdp+R+'=""),"",'+L.rdms+R+'*'+L.sdp+R+'*(1-'+DISC+'))', result:(r.rdms && r.sdp) ? r.rdms*r.sdp*(1-disc) : ''};
       if(v!==null && v!==undefined && !(typeof v==='number' && isNaN(v))) cell.value=v;
       cell.alignment={horizontal:c.k==='name'?'left':'center', vertical:'middle'};
@@ -6004,6 +6019,7 @@ function buildStockWorkbook(EJ, rows){
         case 'rdms':    cell.font=font({b:true, s:10.5, c:'1F3A93'}); cell.fill=fill('FFF6CC'); cell.numFmt='#,##0';
                         cell.border={left:side('thin','D9B44A'), right:side('thin','D9B44A'), top:side('hair','D9B44A'), bottom:side('hair','D9B44A')}; break;
         case 'qty':     cell.font=font({b:true, s:10.5}); cell.numFmt=INT; break;
+        case 'chk':     cell.font=font({b:true, s:10.5}); cell.numFmt=CHKF; break;
         case 'status':  cell.font=font({b:true, s:9, c:avail?'1C7A4C':'B3261E'}); cell.fill=fill(avail?'E6F3EA':'FBEAE8'); break;
         case 'name':    cell.font=font({s:9.5, c:'3C4B49'}); break;
         case 'brand': case 'colour': cell.font=font({n:'Consolas', b:true, s:9.5, c:'0F5E57'}); break;
@@ -6025,15 +6041,17 @@ function buildStockWorkbook(EJ, rows){
     if(c.k==='code') cell.value={formula:'"TOTAL"&CHAR(10)&"₹ "&TEXT('+sumVal+',"#,##0.00")&CHAR(10)&'+discTxt, result:'TOTAL\n₹ '+valTot.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'\n(SDP NET − '+discPct+'%)'};
     if(c.k==='rdms') cell.value={formula:'SUBTOTAL(109,'+L.rdms+first+':'+L.rdms+last+')', result:rdTot};
     if(c.k==='qty')  cell.value={formula:'SUBTOTAL(109,'+L.qty+first+':'+L.qty+last+')', result:rows.reduce((a,r)=>a+r.qty,0)};
+    if(c.k==='chk')  cell.value={formula:'SUBTOTAL(109,'+L.chk+first+':'+L.chk+last+')', result:rdTot-rows.reduce((a,r)=>a+r.qty,0)};
     if(c.k==='status') cell.value={formula:'SUBTOTAL(103,'+L.code+first+':'+L.code+last+')&" lines shown"', result:rows.length+' lines shown'};
     if(c.k==='val')  cell.value={formula:sumVal, result:valTot};
     const gold=(c.k==='rdms'||c.k==='val');
-    cell.font=font({b:true, s:(c.k==='rdms'||c.k==='qty'||c.k==='val')?11:(c.k==='status'?9:10), c:c.k==='rdms'?'1F3A93':'0A443F'});
+    cell.font=font({b:true, s:(c.k==='rdms'||c.k==='qty'||c.k==='chk'||c.k==='val')?11:(c.k==='status'?9:10), c:c.k==='rdms'?'1F3A93':'0A443F'});
     cell.fill=fill(gold?'FCEBC0':'E7F0EE');
     cell.alignment={horizontal:'center', vertical:'middle'};
     cell.border={left:side('thin','E2DCCD'), right:side('thin','E2DCCD'), top:side('medium','0F5E57'), bottom:side('medium','0F5E57')};
     if(c.k==='rdms') cell.numFmt='#,##0';
     if(c.k==='qty')  cell.numFmt=INT;
+    if(c.k==='chk')  cell.numFmt=CHKF;
     if(c.k==='val')  cell.numFmt=RS;
     if(c.k==='code'){ cell.alignment={horizontal:'center', vertical:'middle', wrapText:true}; cell.font=font({b:true, s:10, c:'0A443F'}); }
   });

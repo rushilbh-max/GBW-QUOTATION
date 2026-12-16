@@ -2400,12 +2400,13 @@ function buildStockWorkbook(){
 
   // ===== Sheet 1 · ORDER STATUS — table starts on row 1 =====
   const ws=XL.Sheet("ORDER STATUS");
-  const H=["SR#","CODE","RDMS ORDER","ORDER QTY","STATUS","ITEM NAME","BRAND","COLOUR","GBW STOCK","DISPLAY","PENDING ORDERS","NET STOCK","MVP PENDING","MSL","SDP NET","RDMS VALUE"];
+  const H=["SR#","CODE","RDMS ORDER","ORDER QTY","CHECK","STATUS","ITEM NAME","BRAND","COLOUR","GBW STOCK","DISPLAY","PENDING ORDERS","NET STOCK","MVP PENDING","MSL","SDP NET","RDMS VALUE"];
   const NC=H.length, HR=1, R1=HR+1, n=results.length, RN=HR+n, TR=RN+1, DR=TR+1;   // DR = row holding the editable RDMS discount %
   // column map — RDMS ORDER sits right after CODE; SDP & RDMS VALUE stay at the end
-  const cRO=3, cQTY=4, cST=5, cNAME=6, cBR=7, cCOL=8, cMSL=14, cSDP=15, cRV=16;
+  const cRO=3, cQTY=4, cCHK=5, cST=6, cNAME=7, cBR=8, cCOL=9, cMSL=15, cSDP=16, cRV=17;
+  const NF_CHK="[Blue]+#,##0;[Red]-#,##0;[Color10]0";     // CHECK = RDMS ORDER − ORDER QTY: + extra · − short · 0 exact
   const NF_RS='"₹"#,##0.00', DISC=0.04;
-  ws.widths([6.5,22,17,10.5,17,44,10,10,11,9.5,11.5,10.5,11.5,13,12,16]);
+  ws.widths([6.5,22,17,10.5,9,17,44,10,10,11,9.5,11.5,10.5,11.5,13,12,16]);
   ws.opts={tab:C.teal, selected:true, freeze:{row:HR,col:cRO}, filter:`A${HR}:${L(NC)}${RN}`, printTitleRow:HR,
     footer:`&L&8&K7C857F${company.replace(/&/g,"&&")}${party?(" · "+party.replace(/&/g,"&&")):""}&C&8&K7C857FPage &P of &N&R&8&K7C857FGenerated ${genStr}`};
   const rg=c=>`${L(c)}${R1}:${L(c)}${RN}`;
@@ -2433,11 +2434,12 @@ function buildStockWorkbook(){
     ws.set(row,1,r.sr,base({f:{sz:9,c:C.muted}}));
     ws.set(row,2,r.code,base({f:{b:1,sz:10,c:C.tealD,n:"Consolas"}}));
     ws.set(row,cQTY,+r.qty||0,base({nf:nfOf(r.qty),f:{b:1,sz:10.5,c:C.ink}}));
+    ws.set(row,cCHK,-(+r.qty||0),base({nf:NF_CHK,f:{b:1,sz:10.5,c:C.ink}}),`N(${L(cRO)}${row})-${L(cQTY)}${row}`);
     ws.set(row,cST,st,base({fill:okr?C.greenBg:C.redBg,f:{b:1,sz:9,c:okr?C.green:C.red}}));
     ws.set(row,cNAME,r.found?(r.name||""):NA_NAME,base({al:{h:"left",v:"center",indent:1},f:r.found?{sz:9.5,c:C.ink2}:{i:1,sz:9,c:C.muted}}));
     ws.set(row,cBR,r.brand||"—",base({f:{b:1,sz:9.5,c:r.brand?(r.brandSrc==="master"?C.ink2:C.teal):C.line,n:"Consolas"}}));
     ws.set(row,cCOL,r.colour||"—",base({f:{b:1,sz:9.5,c:r.colour?C.teal:C.line,n:"Consolas"}}));
-    [["gbw",9],["disp",10],["pend",11],["net",12],["mvp",13]].forEach(([k,c])=>
+    [["gbw",10],["disp",11],["pend",12],["net",13],["mvp",14]].forEach(([k,c])=>
       ws.set(row,c,Number(r[k])||0,base({nf:nfOf(r[k]),f:{sz:10,c:k==="gbw"||k==="net"?C.ink:C.ink2,b:k==="gbw"?1:0}})));
     const notMsl=r.msl==="NOT IN MSL";
     ws.set(row,cMSL,r.msl||"",base({f:notMsl?{i:1,sz:8.5,c:C.muted}:{b:1,sz:9,c:C.green}}));
@@ -2454,6 +2456,7 @@ function buildStockWorkbook(){
   for(let c=1;c<=NC;c++) ws.set(TR,c,null,totSt());
   ws.set(TR,2,"TOTAL",totSt());
   ws.set(TR,cQTY,qtyTot,totSt({nf:nfOf(qtyTot),f:{b:1,sz:11,c:C.tealD}}),`SUBTOTAL(109,${rg(cQTY)})`);
+  ws.set(TR,cCHK,-qtyTot,totSt({nf:NF_CHK,f:{b:1,sz:11,c:C.tealD}}),`SUBTOTAL(109,${rg(cCHK)})`);
   ws.set(TR,cST,n+" lines shown",totSt({f:{b:1,sz:9,c:C.tealD}}),`SUBTOTAL(103,${rg(2)})&" lines shown"`);
   ws.set(TR,cRO,0,totSt({nf:"#,##0",fill:"FCEBC0",f:{b:1,sz:11,c:"1F3A93"}}),`SUBTOTAL(109,${rg(cRO)})`);
   ws.set(TR,cRV,0,totSt({nf:NF_RS,fill:"FCEBC0",f:{b:1,sz:11,c:C.tealD}}),`SUBTOTAL(109,${rg(cRV)})`);
