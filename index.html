@@ -587,11 +587,27 @@ body[data-strip="preview"] .prev-bar > div > .btn-print-alt.js-save{display:none
 #img-zoom .iz-add-inp::placeholder{color:#8F866F;text-transform:none;font-size:15px;font-weight:600;letter-spacing:0}
 #img-zoom .iz-add-x{background:transparent;color:#C9BFA6;border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:8px 14px;font-family:'Jost',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
 #img-zoom .iz-add-h{font-size:12px;color:#A89F8C}
+#img-zoom .iz-delb{display:inline-flex;align-items:center;gap:5px;background:#2A1414;color:#FFB4A8;border:1px solid rgba(224,112,112,0.6);border-radius:8px;padding:7px 12px;font-family:'Jost',sans-serif;font-size:11.5px;font-weight:800;letter-spacing:.5px;cursor:pointer;white-space:nowrap}
+#img-zoom .iz-delb:hover{background:#3A1A1A;border-color:#F08A80}
+#img-zoom .iz-delbar{display:flex;flex-direction:column;gap:10px}
+#img-zoom .iz-del-t{font-size:15px;color:#EDE6D6;letter-spacing:.3px;line-height:1.4}
+#img-zoom .iz-del-t b{color:#F2D57A}
+#img-zoom .iz-del-row{display:flex;gap:10px;flex-wrap:wrap}
+#img-zoom .iz-del-yes{background:#C0392B;color:#FFF;border:1px solid #E07070;border-radius:8px;padding:10px 18px;font-family:'Jost',sans-serif;font-size:13px;font-weight:800;letter-spacing:.6px;cursor:pointer}
+#img-zoom .iz-del-yes:hover{background:#D9473A}
+#img-zoom .iz-del-no{background:transparent;color:#E8D08A;border:1px solid rgba(201,168,76,0.55);border-radius:8px;padding:10px 18px;font-family:'Jost',sans-serif;font-size:13px;font-weight:800;letter-spacing:.6px;cursor:pointer}
+#img-zoom .iz-undo{position:absolute;left:50%;bottom:calc(var(--iz-info,120px) + 14px);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;background:rgba(20,16,10,0.94);color:#EDE6D6;border:1px solid rgba(201,168,76,0.7);border-radius:99px;padding:6px 6px 6px 16px;font-family:'Jost',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.4px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,0.45)}
+#img-zoom .iz-undo b{color:#F2D57A}
+#img-zoom .iz-undo button{background:#E2C766;color:#1A140A;border:none;border-radius:99px;padding:7px 14px;font-family:'Jost',sans-serif;font-size:12px;font-weight:800;letter-spacing:.6px;cursor:pointer}
 @media (max-width:700px){
   #img-zoom .iz-adds{width:100%;margin-left:0}
   #img-zoom .iz-addb{flex:1;justify-content:center;padding:8px 6px}
   #img-zoom .iz-addtag{font-size:11px;padding:6px 12px;bottom:calc(var(--iz-info,120px) + 10px)}
   #img-zoom .iz-add-inp{min-width:0;flex:1}
+  #img-zoom .iz-delb{flex:1;justify-content:center;padding:8px 6px}
+  #img-zoom .iz-del-row button{flex:1}
+  #img-zoom .iz-undo{font-size:11.5px;bottom:calc(var(--iz-info,120px) + 10px);max-width:calc(100% - 24px)}
+  #img-zoom .iz-undo span{overflow:hidden;text-overflow:ellipsis}
 }
 #img-zoom .iz-qb{width:34px;height:34px;border-radius:8px;border:1px solid rgba(201,168,76,0.55);background:#241E16;color:#E2C766;font-size:20px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding-bottom:2px}
 #img-zoom .iz-qb:hover{background:#2E271C}
@@ -5659,6 +5675,10 @@ function openImgZoom(code, src, gi){
       if(ab){ e.stopPropagation(); const L=ZV.list[ZV.i]; if(L){ ZV.add={gi:L.gi, pos:ab.getAttribute('data-zadd')}; zvRender();
         const ai=z.querySelector('.iz-add-inp'); if(ai) ai.focus(); } return; }      // focus inside the tap, so the phone keyboard opens
       if(e.target.closest('.iz-add-x')){ e.stopPropagation(); zvCancelAdd(); return; }
+      if(e.target.closest('.iz-delb')){ e.stopPropagation(); zvAskDel(); return; }
+      if(e.target.closest('.iz-del-yes')){ e.stopPropagation(); zvDelete(); return; }
+      if(e.target.closest('.iz-del-no')){ e.stopPropagation(); ZV.del=null; zvRender(); return; }
+      if(e.target.closest('.iz-undo button')){ e.stopPropagation(); zvUndo(); return; }
       const qb=e.target.closest('[data-zq]');
       if(qb){ e.stopPropagation(); const L=ZV.list[ZV.i]; if(L){ stepQtyAt(L.gi, +qb.getAttribute('data-zq')); zvAfterEdit(L.gi); } return; }
       if(e.target.closest('.iz-info')) return;        // taps in the info area never close
@@ -5674,7 +5694,8 @@ function openImgZoom(code, src, gi){
     document.addEventListener('keydown', e=>{
       if(z.style.display!=='flex') return;
       if(e.target && e.target.closest && e.target.closest('#img-zoom input')) return;   // typing a code / qty: the box handles its own keys
-      if(e.key==='Escape'){ e.preventDefault(); closeImgZoom(); }
+      if(e.key==='Escape'){ e.preventDefault(); if(ZV.del!=null){ ZV.del=null; zvRender(); } else closeImgZoom(); }
+      else if(e.key==='Delete'){ e.preventDefault(); if(ZV.del!=null) zvDelete(); else zvAskDel(); }
       else if(e.key==='ArrowRight'){ e.preventDefault(); zvGo(1); }
       else if(e.key==='ArrowLeft'){ e.preventDefault(); zvGo(-1); }
     });
@@ -5688,7 +5709,7 @@ function openImgZoom(code, src, gi){
 }
 function closeImgZoom(fromBack){
   const z=$('img-zoom'); if(z) z.style.display='none';
-  ZV.add=null;
+  ZV.add=null; ZV.del=null; zvClearUndo();
   document.body.classList.remove('izopen');
   if(_edTarget==='zoom') hideEdCodeDrop();
   if(ZV.hist && !fromBack){ ZV.hist=false; try{ history.back(); }catch(e){} }
@@ -5746,7 +5767,7 @@ function zvWireEdits(z){
       if(qi.dataset.done==='1') return; qi.dataset.done='1';
       const raw=String(qi.value||'').replace(/[−–]/g,'-').trim(), n=parseInt(raw,10);
       if(raw===qi.dataset.old || !isFinite(n)){ qi.value=qi.dataset.old; qi.dataset.done=''; return; }
-      if(n===0){ toast('To take a line out, use ✕ on the list'); qi.value=qi.dataset.old; qi.dataset.done=''; return; }
+      if(n===0){ toast('To take this product out, tap 🗑 Remove'); qi.value=qi.dataset.old; qi.dataset.done=''; return; }
       setQtyAt(gi, n); zvAfterEdit(gi);
     };
     qi.addEventListener('focus',()=>qi.select());
@@ -5781,8 +5802,50 @@ function zvInsert(gi, pos, code){
   zvRender();
   toast('＋ '+code+' added '+(pos==='above'?'before':'after')+' — qty 1'+(dup?' (it is also on another line)':''));
 }
+/* take the line on screen out of the quotation — asks once, then offers Undo for a few seconds */
+function zvAskDel(){
+  const L=ZV.list[ZV.i]; if(!L || ZV.add) return;
+  ZV.del=L.gi; zvRender();
+  const y=$('img-zoom') && $('img-zoom').querySelector('.iz-del-yes'); if(y) y.focus();
+}
+function zvClearUndo(){ if(ZV.undo){ clearTimeout(ZV.undo.t); ZV.undo=null; } }
+function zvDelete(){
+  const L=ZV.list[ZV.i]; if(!L || ZV.del!==L.gi) { ZV.del=null; zvRender(); return; }
+  const gi=L.gi, it=S.items[gi]; if(!it){ ZV.del=null; zvRender(); return; }
+  const row=JSON.parse(JSON.stringify(it));
+  let where;
+  if(bathMode()){ const loc=locateRow(gi); if(!loc){ ZV.del=null; return; } where={b:loc.b, i:loc.i}; }
+  else where={i:gi};
+  const keepI=ZV.i;
+  ZV.del=null;
+  delItemAt(gi);
+  zvClearUndo();
+  ZV.undo={row:row, where:where, code:row.code, t:setTimeout(()=>{ ZV.undo=null; const z=$('img-zoom'); if(z && z.style.display==='flex') zvRender(); }, 8000)};
+  ZV.list=zvLines();
+  if(!ZV.list.length){ closeImgZoom(); toast('🗑 '+row.code+' removed — the quotation is now empty'); return; }
+  ZV.i=Math.min(keepI, ZV.list.length-1);         // the next line takes its place (the last one steps back)
+  zvRender();
+}
+function zvUndo(){
+  const u=ZV.undo; if(!u) return; zvClearUndo();
+  let at;
+  if(bathMode() && u.where.b && (S.bathrooms||[]).includes(u.where.b)){
+    const b=u.where.b, i=Math.min(u.where.i, b.items.length);
+    b.items.splice(i,0,u.row); rebuildItemsFromBathrooms(); at=firstRowOf(b)+i;
+  } else {
+    at=Math.max(0, Math.min(u.where.i!=null && !u.where.b ? u.where.i : S.items.length, S.items.length));
+    if(bathMode()){ const b=(S.bathrooms||[])[0]; if(b){ b.items.push(u.row); rebuildItemsFromBathrooms(); at=S.items.length-1; } else S.items.splice(at,0,u.row); }
+    else S.items.splice(at,0,u.row);
+  }
+  cancelInsert(); refreshAll();
+  ZV.list=zvLines();
+  const i=ZV.list.findIndex(x=>x.gi===at); if(i>=0) ZV.i=i;
+  zvRender();
+  toast('↩ '+u.code+' is back');
+}
 function zvGo(d){
   if(ZV.add){ ZV.add=null; if(_edTarget==='zoom') hideEdCodeDrop(); }
+  ZV.del=null;
   const n=ZV.list.length; if(n<2) return;
   ZV.i=(ZV.i+d+n)%n;                              // wraps round: after the last line comes the first
   zvRender();
@@ -5800,9 +5863,13 @@ function zvRender(){
     '<div class="iz-card">'+
       '<button class="iz-x" title="Close (Esc)" aria-label="Close">✕</button>'+
       '<div class="iz-pic">'+pic+'</div>'+
+      (ZV.undo && !ZV.add ? '<span class="iz-undo"><span>🗑 <b>'+esc(ZV.undo.code)+'</b> removed</span><button>↩ UNDO</button></span>' : '')+
       (ZV.add ? '<span class="iz-addtag">'+(ZV.add.pos==='above'?'⬆ New product goes BEFORE this one':'⬇ New product goes AFTER this one')+'</span>' : '')+
       '<div class="iz-info">'+
-      (ZV.add ?
+      (ZV.del===L.gi && !ZV.add ?
+        '<div class="iz-delbar"><div class="iz-del-t">Remove <b>#'+L.sr+' · '+code+'</b>'+(bn?' ('+esc(bn)+')':'')+' from the quotation?<br><span style="font-size:12.5px;color:#A89F8C">'+esc(p.desc||it.desc||'')+' · qty '+esc(qtyTxt(it.qty))+'</span></div>'+
+          '<div class="iz-del-row"><button class="iz-del-yes">🗑 Yes, remove</button><button class="iz-del-no">Keep it</button></div></div>'
+      : ZV.add ?
         '<div class="iz-addbar"><div class="iz-add-t">＋ New product <b>'+(ZV.add.pos==='above'?'before':'after')+' #'+L.sr+'</b>'+(bn?' · '+esc(bn):'')+'</div>'+
           '<div class="iz-add-row"><span class="iz-code"><input class="iz-code-inp iz-add-inp" value="" data-gi="'+L.gi+'" data-add="1" placeholder="Type a code or name…" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-label="Code of the new product"></span>'+
           '<button class="iz-add-x">Cancel</button></div>'+
@@ -5810,7 +5877,7 @@ function zvRender(){
       :
         '<div class="iz-r1"><span class="iz-sr">#'+L.sr+'</span><span class="iz-code"><input class="iz-code-inp" value="'+code+'" data-gi="'+L.gi+'" spellcheck="false" autocomplete="off" autocapitalize="characters" title="Type another code to change this product" aria-label="Product code"><span class="iz-pen" aria-hidden="true">✎</span></span>'+
           (isRet(it)?'<span class="iz-ret">↩ RETURNED</span>':'')+
-          '<span class="iz-adds"><button class="iz-addb" data-zadd="above" title="Add a new product before this one">＋ <b>↑</b> Add before</button><button class="iz-addb" data-zadd="below" title="Add a new product after this one">＋ <b>↓</b> Add after</button></span>'+
+          '<span class="iz-adds"><button class="iz-addb" data-zadd="above" title="Add a new product before this one">＋ <b>↑</b> Add before</button><button class="iz-addb" data-zadd="below" title="Add a new product after this one">＋ <b>↓</b> Add after</button><button class="iz-delb" title="Remove this product from the quotation (Delete)">🗑 Remove</button></span>'+
           '</div>'+
         '<div class="iz-desc">'+esc(p.desc||it.desc||'')+'</div>'+
         '<div class="iz-r3"><span class="iz-prices"><span class="iz-mrp"><i>MRP</i>'+fmt(it.mrp)+'</span><span class="iz-best"><i>Best price</i>'+fmt(bp(it))+'</span>'+
